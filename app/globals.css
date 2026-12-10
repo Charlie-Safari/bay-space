@@ -25,6 +25,17 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  body:has(.bay-mobile-navigation) {
+    --bay-bottom-nav-space: calc(104px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--bay-bottom-nav-space);
+  }
+
+  html:has(.bay-mobile-navigation) {
+    scroll-padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 :where(a, button, summary, [role="button"]):focus:not(:focus-visible) {
   outline: none !important;
   box-shadow: none !important;

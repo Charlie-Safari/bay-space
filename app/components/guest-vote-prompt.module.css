@@ -1,0 +1,9 @@
+.bubble { position: fixed; z-index: 70; right: 24px; bottom: calc(24px + var(--bay-bottom-nav-space, 0px)); display: flex; align-items: flex-start; gap: 14px; width: min(340px, calc(100vw - 32px)); padding: 24px 38px 22px 22px; border: 1px solid rgb(169 255 215 / 28%); border-radius: 24px; background: linear-gradient(135deg, rgb(25 62 69 / 97%), rgb(9 24 39 / 98%)); box-shadow: inset 0 1px 0 rgb(231 255 249 / 12%), 0 18px 64px rgb(0 0 0 / 38%); color: #e7fff5; backdrop-filter: blur(24px); }
+.bubble::after { position: absolute; right: 30px; bottom: -7px; width: 13px; height: 13px; border-right: 1px solid rgb(169 255 215 / 28%); border-bottom: 1px solid rgb(169 255 215 / 28%); background: #0e222f; transform: rotate(45deg); content: ""; }
+.close { position: absolute; top: 5px; right: 5px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #abcbd0; font-size: 23px; cursor: pointer; }
+.icon { color: var(--bay-accent, #00ffcc); font-size: 24px; }
+.bubble p { margin: 0 0 4px; font-size: 16px; font-weight: 600; letter-spacing: -.025em; }
+.login { display: flex; align-items: center; gap: 12px; min-height: 36px; border: 0; padding: 0; background: transparent; color: var(--bay-mint, #a9ffd7); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.join { display: block; margin-top: 10px; padding-block: 4px; color: #b2c9d5; font-size: 12px; text-decoration: none; }
+.join:hover { color: #e7fff5; }
+@media (max-width: 600px) { .bubble { right: 16px; } }

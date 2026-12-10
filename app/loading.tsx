@@ -1,5 +1,5 @@
-import MatrixLoadingScreen from "./components/matrix-loading-screen";
+import RouteLoadingScreen from "./components/route-loading-screen";
 
 export default function Loading() {
-  return <MatrixLoadingScreen />;
+  return <RouteLoadingScreen />;
 }

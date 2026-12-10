@@ -45,7 +45,6 @@ const participationRequirements = {
   poster: {
     conspiracyReads: 10,
     currentEventsReads: 1,
-    shares: 1,
     favorites: 1,
     stamps: 1,
     conspiracyRatings: 1,

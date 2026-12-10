@@ -6,7 +6,7 @@ import CodeAccessDock from "../components/code-access-dock";
 import DosCodeBox from "../components/dos-code-box";
 import {
   BayPost,
-  getBayPostsByCategory,
+  getBayPosts,
   getDateKey,
   postStoreEvent,
 } from "../components/post-store";
@@ -81,8 +81,11 @@ export default function NewsHeadlineTerminal() {
 
   useEffect(() => {
     function syncPosts() {
-      getBayPostsByCategory("daily-food").then((savedPosts) => {
-        setPosts(savedPosts.filter((post) => !post.incognito));
+      getBayPosts("active").then((savedPosts) => {
+        setPosts(savedPosts.filter((post) =>
+          !post.incognito && post.meta?.cryptiPost !== "true" &&
+          (post.category === "daily-food" || post.category === "top-story"),
+        ));
       });
     }
 

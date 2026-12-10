@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import vm from "node:vm";
+
+const require = createRequire(import.meta.url);
+const ts = require("typescript");
+
+function load(filename, mocks = {}, globals = {}) {
+  const exports = {};
+  const code = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText;
+  vm.runInNewContext(code, {
+    exports, console, Date, Response, Request, URL,
+    ...globals,
+    require(name) {
+      if (name in mocks) return mocks[name];
+      throw new Error(`Unexpected dependency: ${name}`);
+    },
+  }, { filename });
+  return exports;
+}
+
+const era = load("lib/post-era.ts");
+const post = (id, createdAt, category = "daily-food", meta = {}) => ({
+  id, createdAt, category, meta, title: id, body: "Preserved body", author: "12345",
+  anonymous: false, dateKey: createdAt.slice(0, 10),
+});
+const archived = post("archived", "2026-12-31T23:59:59-08:00");
+const fresh = post("fresh", "2027-01-01T00:00:00-08:00");
+const january = post("january", "2027-01-05T12:00:00-08:00");
+const crypti = post("crypti", "2026-01-01T00:00:00Z", "theory", { cryptiPost: "true" });
+const library = post("library", "2026-01-01T00:00:00Z", "library-submission");
+const rows = [archived, fresh, january, crypti, library];
+
+assert.equal(era.isArchived2026Post(archived), true, "Last Pacific second of 2026 is archived");
+assert.equal(era.isArchived2026Post(post("utc-boundary", "2027-01-01T07:59:59.999Z")), true);
+assert.equal(era.isArchived2026Post(fresh), false, "Pacific midnight starts the fresh feed");
+assert.equal(era.isArchived2026Post(crypti), false, "+Crypti is untouched");
+assert.equal(era.isArchived2026Post(library), false, "Existing library entries stay in their collection");
+assert.equal(era.isArchived2026Post(post("older", "2025-01-01T00:00:00Z", "top-story")), true);
+assert.equal(era.isArchived2026Post(post("invalid", "invalid")), false, "Invalid dates do not silently hide records");
+assert.equal(era.matchesPostScope(january, "active"), true, "January remains available in All after the month changes");
+assert.equal(era.matchesPostScope(crypti, "archive-2026"), false);
+assert.equal(era.getArchive2026PostHref("old-post"), "/library?year=2026#library-old-post");
+
+let cryptiAccess = false;
+const route = load("app/api/posts/route.ts", {
+  "../../../lib/bay-space-db": {
+    listPosts: async category => rows.filter(row => !category || row.category === category),
+    getStorageErrorMessage: () => null,
+    getStorageErrorStatus: () => null,
+  },
+  "../../../lib/daily-food-categories": {},
+  "../../../lib/bay-space-session": { getCurrentMember: async () => cryptiAccess ? { member: "12345" } : null },
+  "../../../lib/bay-space-roles": {
+    canAccessCrypti: () => cryptiAccess,
+    canReadCategory: () => true,
+  },
+  "../../../lib/post-era": era,
+});
+async function read(query = "") {
+  const response = await route.GET(new Request(`https://example.test/api/posts${query}`));
+  return { status: response.status, body: await response.json() };
+}
+
+assert.deepEqual((await read("?scope=active")).body.posts.map(row => row.id), ["fresh", "january", "library"]);
+assert.deepEqual((await read("?scope=archive-2026")).body.posts.map(row => row.id), ["archived"]);
+assert.deepEqual((await read()).body.posts.map(row => row.id), ["archived", "fresh", "january", "library"], "Default collection preserves history while enforcing Crypti visibility");
+cryptiAccess = true;
+assert.deepEqual((await read("?scope=active&category=theory")).body.posts.map(row => row.id), ["crypti"], "Crypti feeds keep their existing posts");
+assert.deepEqual((await read("?scope=archive-2026&category=theory")).body.posts, []);
+assert.equal((await read("?scope=unknown")).status, 400);
+assert.equal((await read("?category=unknown")).status, 400);
+assert.equal((await read("?scope=archive-2026")).body.posts[0].body, "Preserved body");
+
+let redirectedTo;
+let requestCount = 0;
+const previewWindow = { location: { pathname: "/theories", replace: href => { redirectedTo = href; } } };
+const store = load("app/components/post-store.ts", { "../../lib/post-era": era }, {
+  window: previewWindow,
+  fetch: async () => {
+    requestCount += 1;
+    return Response.json({ posts: [archived, { ...archived, id: "protected", incognito: true }] });
+  },
+});
+assert.equal(await store.redirectArchivedPostLink("daily-food", "archived"), true);
+assert.equal(redirectedTo, "/library?year=2026#library-archived");
+redirectedTo = undefined;
+assert.equal(await store.redirectArchivedPostLink("daily-food", "protected"), false, "Protected links retain their code flow");
+assert.equal(await store.redirectArchivedPostLink("daily-food", "missing"), false);
+assert.equal(redirectedTo, undefined);
+const previousRequestCount = requestCount;
+previewWindow.location.pathname = "/crypti";
+assert.equal(await store.redirectArchivedPostLink("theory", "archived"), false);
+assert.equal(requestCount, previousRequestCount, "Crypti never starts an archive lookup");
+console.log("Post era checks passed: Pacific cutoff, scope, Crypti isolation, history, deep links and API validation.");

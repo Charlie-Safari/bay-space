@@ -93,7 +93,7 @@ export default function CirclePublicPage({ params }: CirclePublicPageProps) {
 
       <section className="mx-auto flex min-h-[calc(100vh-89px)] w-full max-w-4xl flex-col justify-center px-4 py-16">
         <p className="mb-4 text-sm uppercase tracking-[0.32em] text-[#d7ffd0]">
-          C:\BAY-SPACE\CIRCLES&gt; PUBLIC
+          Bay Space / Public circle
         </p>
 
         {!hasSyncedCircle ? (

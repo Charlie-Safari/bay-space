@@ -2,343 +2,181 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { MouseEvent, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { canAccessCrypti } from "../../lib/bay-space-roles";
 import type { BayMember } from "../../lib/bay-space-types";
+import LegacyHomeBar from "./home-bar-legacy";
 import MemberLookup from "./member-lookup";
-import MatrixLoadingScreen from "./matrix-loading-screen";
+import { openLoginEvent } from "./guest-vote-prompt";
+import styles from "./future-home-bar.module.css";
 
-type HomeTab = {
-  ariaLabel?: string;
-  href: string;
-  label: string;
-  shortLabel?: string;
-};
+type HomeBarProps = { guestMode?: boolean; mobileOnly?: boolean };
+type IconName = "crypti" | "theory" | "today" | "events" | "polls";
 
-const baySpaceTabs: HomeTab[] = [
-  { label: "Conspiracy", href: "/theories" },
-  { label: "Current Events", href: "/facts-on-news" },
-  { label: "Polls", href: "/polls" },
-];
-
-const activeMemberStorageKey = "bay-space-active-member";
-
-function minimizeOpenPostWindows() {
-  window.dispatchEvent(new Event("bay-space-minimize-posts"));
+function NavIcon({ name }: { name: IconName }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      {name === "crypti" ? <><path d="m16 3 11 13-11 13L5 16 16 3Z" /><path d="M11 16h10m-5-5v10" /></> : null}
+      {name === "theory" ? <><path d="M3 16s5-8 13-8 13 8 13 8-5 8-13 8S3 16 3 16Z" /><circle cx="16" cy="16" r="4" /><path d="m23 5 2-2M7 5 5 3" /></> : null}
+      {name === "today" ? <><ellipse cx="16" cy="17" rx="13" ry="4" /><path d="M9 15a7 7 0 0 1 14 0M10 24l-3 4m9-3v4m6-5 3 4" /><path d="M11 17h.01M16 18h.01M21 17h.01" strokeWidth="2.5" /></> : null}
+      {name === "events" ? <><circle cx="16" cy="16" r="10" /><ellipse cx="16" cy="16" rx="5" ry="10" /><path d="M6 16h20M9 9c4 3 10 3 14 0M9 23c4-3 10-3 14 0" /></> : null}
+      {name === "polls" ? <><path d="M7 27V15h4v12m3 0V6h4v21m3 0V11h4v16M4 27h24" /><path d="m7 8 4-4" /></> : null}
+    </svg>
+  );
 }
 
-function returnToBriefingRoomHome() {
-  window.dispatchEvent(new Event("bay-space-return-to-briefing-room"));
-}
-
-type HomeBarProps = {
-  guestMode?: boolean;
-};
-
-export default function HomeBar({ guestMode = false }: HomeBarProps) {
+function FutureHomeBar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const [activeMember, setActiveMember] = useState("");
-  const [activeMemberRecord, setActiveMemberRecord] =
-    useState<BayMember | null>(null);
-  const [pendingRouteLabel, setPendingRouteLabel] = useState("");
-  const [isBasecampLogoShaking, setIsBasecampLogoShaking] = useState(false);
-  const transitionTimerRef = useRef<number | null>(null);
+  const [member, setMember] = useState<BayMember | null>(null);
+  const [showUnlock, setShowUnlock] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const unlockRef = useRef<HTMLDivElement>(null);
+  const loginRef = useRef<HTMLDivElement>(null);
+  const loginButtonRef = useRef<HTMLButtonElement>(null);
+  const lockButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    let isMounted = true;
+    function openLogin() { setShowUnlock(false); setShowLogin(true); }
+    window.addEventListener(openLoginEvent, openLogin);
+    return () => window.removeEventListener(openLoginEvent, openLogin);
+  }, []);
 
-    async function syncActiveMember() {
-      const cachedMember = window.localStorage.getItem(activeMemberStorageKey) ?? "";
-
-      if (cachedMember && isMounted) {
-        setActiveMember(cachedMember);
-      }
-
-      const response = await fetch("/api/me", { cache: "no-store" });
-
-      if (response.ok) {
-        const data = (await response.json()) as {
-          member?: BayMember | null;
-        };
-        const member = data.member ?? null;
-        const memberId = member?.member ?? "";
-
-        if (memberId) {
-          window.localStorage.setItem(activeMemberStorageKey, memberId);
-        } else {
-          window.localStorage.removeItem(activeMemberStorageKey);
-        }
-
-        if (isMounted) {
-          setActiveMember(memberId);
-          setActiveMemberRecord(member);
-        }
-
-        return;
-      }
-
-      if (response.status === 401) {
-        window.localStorage.removeItem(activeMemberStorageKey);
-
-        if (isMounted) {
-          setActiveMember("");
-          setActiveMemberRecord(null);
-        }
+  useEffect(() => {
+    let mounted = true;
+    async function syncMember() {
+      try {
+        const response = await fetch("/api/me", { cache: "no-store" });
+        const data = response.ok ? await response.json() as { member?: BayMember | null } : null;
+        if (mounted) setMember(data?.member ?? null);
+      } catch {
+        if (mounted) setMember(null);
       }
     }
-
-    syncActiveMember();
-    window.addEventListener("storage", syncActiveMember);
-    window.addEventListener("bay-space-auth", syncActiveMember);
-
+    void syncMember();
+    window.addEventListener("bay-space-auth", syncMember);
+    window.addEventListener("storage", syncMember);
     return () => {
-      isMounted = false;
-      window.removeEventListener("storage", syncActiveMember);
-      window.removeEventListener("bay-space-auth", syncActiveMember);
+      mounted = false;
+      window.removeEventListener("bay-space-auth", syncMember);
+      window.removeEventListener("storage", syncMember);
     };
   }, []);
 
-  const homeHref =
-    !guestMode && activeMember ? `/briefing-room?member=${activeMember}` : "/";
-
   useEffect(() => {
-    const prefetchHrefs = new Set([
-      homeHref,
-      ...baySpaceTabs.map((tab) => tab.href),
-    ]);
-
-    prefetchHrefs.forEach((href) => {
-      router.prefetch(href);
-    });
-  }, [homeHref, router]);
-
-  useEffect(() => {
-    if (!pendingRouteLabel) {
-      return;
+    if (!showUnlock && !showLogin) return;
+    function dismiss(event: PointerEvent) {
+      if (!unlockRef.current?.contains(event.target as Node)) setShowUnlock(false);
+      if (!loginRef.current?.contains(event.target as Node)) setShowLogin(false);
     }
-
-    if (transitionTimerRef.current) {
-      window.clearTimeout(transitionTimerRef.current);
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setShowUnlock(false);
+        setShowLogin(false);
+        if (showUnlock) lockButtonRef.current?.focus();
+        if (showLogin) loginButtonRef.current?.focus();
+      }
     }
-
-    transitionTimerRef.current = window.setTimeout(() => {
-      setPendingRouteLabel("");
-      transitionTimerRef.current = null;
-    }, 220);
-
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
     return () => {
-      if (transitionTimerRef.current) {
-        window.clearTimeout(transitionTimerRef.current);
-        transitionTimerRef.current = null;
-      }
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
     };
-  }, [pathname, pendingRouteLabel]);
+  }, [showUnlock, showLogin]);
 
-  function startNavigation(
-    event: MouseEvent<HTMLAnchorElement>,
-    href: string,
-    label: string,
-  ) {
-    minimizeOpenPostWindows();
+  useEffect(() => {
+    if (showLogin) loginRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+    if (showUnlock) unlockRef.current?.querySelector<HTMLButtonElement>('button[aria-label="Close +Crypti message"]')?.focus();
+  }, [showLogin, showUnlock]);
 
-    if (
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.currentTarget.target
-    ) {
-      return;
-    }
+  const briefingHref = member ? `/briefing-room?member=${encodeURIComponent(member.member)}` : "/briefing-room";
+  const cryptiAccess = canAccessCrypti(member);
+  const tabs: { href: string; label: string; icon: IconName; className?: string }[] = [
+    { href: "/theories", label: "Conspiracy", icon: "theory" },
+    { href: "/today", label: "TODAY", icon: "today", className: styles.today },
+    { href: "/facts-on-news", label: "Current Events", icon: "events" },
+    { href: "/polls", label: "Polls", icon: "polls" },
+  ];
 
-    const targetUrl = new URL(href, window.location.href);
-    const currentRoute = `${window.location.pathname}${window.location.search}`;
-    const targetRoute = `${targetUrl.pathname}${targetUrl.search}`;
-    const isBasecampNavigation = label === "basecamp";
-
-    if (isBasecampNavigation) {
-      if (
-        targetRoute === currentRoute ||
-        window.location.pathname.startsWith("/briefing-room")
-      ) {
-        event.preventDefault();
-        returnToBriefingRoomHome();
-        setIsBasecampLogoShaking(false);
-        window.requestAnimationFrame(() => {
-          setIsBasecampLogoShaking(true);
-        });
-      }
-
-      return;
-    }
-
-    const isFeedHome = href === "/theories" || href === "/facts-on-news";
-    if (isFeedHome && targetUrl.pathname === window.location.pathname) {
+  function navigate(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    window.dispatchEvent(new Event("bay-space-minimize-posts"));
+    if (pathname === href && (href === "/theories" || href === "/facts-on-news")) {
       event.preventDefault();
       window.dispatchEvent(new Event("bay-space-return-to-feed-home"));
-      return;
-    }
-
-    if (targetRoute !== currentRoute) {
-      setPendingRouteLabel(label);
     }
   }
-
-  function isActiveRoute(href: string) {
-    return pathname === href || pathname.startsWith(`${href}/`);
-  }
-
-  function renderTab(tab: HomeTab, wrapperClassName = "") {
-    const active = isActiveRoute(tab.href);
-    const routeLabel = tab.ariaLabel ?? tab.label;
-    const isTextChannelTab =
-      tab.label === "Conspiracy" ||
-      tab.label === "Current Events" ||
-      tab.label === "Polls";
-
-    return (
-      <div className={wrapperClassName}>
-        <Link
-          key={tab.href}
-          href={tab.href}
-          aria-label={tab.ariaLabel}
-          aria-current={active ? "page" : undefined}
-          onClick={(event) => startNavigation(event, tab.href, routeLabel)}
-          className={`bay-terminal-copy grid min-h-11 w-full place-items-center rounded-xl border px-3 py-2 text-center leading-none backdrop-blur-md transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#8fca87]/45 md:min-h-12 md:w-auto md:px-4 ${
-            isTextChannelTab
-              ? "text-[0.9rem] md:text-[1.14rem]"
-              : "text-[0.78rem] md:text-[0.98rem]"
-          } ${
-            isTextChannelTab
-              ? active
-                ? "border-[#90d587]/70 bg-[linear-gradient(145deg,rgba(114,193,106,0.22),rgba(5,14,6,0.82))] text-[#dce9d9] shadow-[inset_0_1px_rgba(223,243,218,0.07),0_10px_28px_rgba(0,0,0,0.22)]"
-                : "border-[#72c16a]/35 bg-[#071108]/75 text-[#72c16a] shadow-[inset_0_1px_rgba(223,243,218,0.04),0_8px_24px_rgba(0,0,0,0.18)] hover:-translate-y-0.5 hover:border-[#90d587]/70 hover:bg-[#72c16a]/12 hover:text-[#dce9d9]"
-              : active
-                ? "border-[#90d587]/70 bg-[#72c16a]/20 text-[#dce9d9] shadow-[inset_0_1px_rgba(223,243,218,0.07),0_10px_28px_rgba(0,0,0,0.22)]"
-                : "border-[#72c16a]/35 bg-[#071108]/75 text-[#72c16a] hover:-translate-y-0.5 hover:border-[#90d587]/70 hover:bg-[#72c16a]/12 hover:text-[#dce9d9]"
-          } ${tab.ariaLabel === "library" ? "text-xl leading-none" : ""}`}
-        >
-          <span className="hidden md:inline">{tab.label}</span>
-          <span className="md:hidden">{tab.shortLabel ?? tab.label}</span>
-        </Link>
-      </div>
-    );
-  }
-
-  function renderCryptiTab(wrapperClassName = "") {
-    const active = isActiveRoute("/crypti");
-
-    return (
-      <div className={wrapperClassName}>
-        <Link
-          key="/crypti"
-          href="/crypti"
-          aria-label="+CRYPTI"
-          aria-current={active ? "page" : undefined}
-          onClick={(event) => startNavigation(event, "/crypti", "+CRYPTI")}
-          className={`bay-terminal-copy grid min-h-11 w-full place-items-center rounded-xl border px-3 py-2 text-center text-[0.62rem] backdrop-blur-md transition duration-200 focus:outline-none focus:ring-2 focus:ring-[#8ddff5]/45 md:min-h-12 md:w-auto md:px-4 md:text-xs ${
-            active
-              ? "border-[#8ddff5]/75 bg-[linear-gradient(145deg,rgba(89,214,255,0.22),rgba(4,13,16,0.84))] text-[#dff8ff] shadow-[inset_0_1px_rgba(223,248,255,0.08),0_10px_28px_rgba(0,0,0,0.22)]"
-              : "border-[#59d6ff]/40 bg-[#061115]/75 text-[#71d7f2] shadow-[inset_0_1px_rgba(223,248,255,0.04),0_8px_24px_rgba(0,0,0,0.18)] hover:-translate-y-0.5 hover:border-[#8ddff5]/75 hover:bg-[#59d6ff]/12 hover:text-[#dff8ff]"
-          }`}
-        >
-          +CRYPTI
-        </Link>
-      </div>
-    );
-  }
-
-  const hasCryptiAccess = canAccessCrypti(activeMemberRecord);
 
   return (
-    <>
-      {pendingRouteLabel ? (
-        <div className="bay-route-transition fixed inset-0 z-50 overflow-hidden">
-          <MatrixLoadingScreen
-            label="c:\\bay-space\\matrix> switching-channel"
-            title={pendingRouteLabel}
-          />
-        </div>
-      ) : null}
-
-      <nav
-        aria-label="Main navigation"
-        className={`border-b-2 bg-black px-4 py-3 ${
-          guestMode
-            ? "border-[#4f8f49] shadow-[0_0_18px_rgba(79,143,73,0.18)]"
-            : "border-[#39ff14] shadow-[0_0_22px_rgba(57,255,20,0.28)]"
-        }`}
-      >
-        <div className="mx-auto flex w-full max-w-sm flex-wrap items-center justify-center gap-2 md:max-w-6xl md:gap-3">
-          {!guestMode && hasCryptiAccess
-            ? renderCryptiTab(
-                "order-1 w-full max-w-36 md:order-1 md:w-auto md:max-w-none",
-              )
-            : null}
-          {!guestMode
-            ? renderTab(
-                baySpaceTabs[0],
-                "order-3 w-[calc(50%-0.25rem)] max-w-44 md:order-2 md:w-auto md:max-w-none",
-              )
-            : null}
-
-          <div className="order-2 flex w-full justify-center md:order-3 md:w-auto">
-            <Link
-              href={homeHref}
-              aria-label={guestMode ? "Bay Space home" : "Basecamp"}
-              aria-current={
-                pathname === "/" || pathname.startsWith("/briefing-room")
-                  ? "page"
-                  : undefined
-              }
-              onClick={(event) => startNavigation(event, homeHref, "basecamp")}
-              onAnimationEnd={() => setIsBasecampLogoShaking(false)}
-              className={`grid h-14 w-20 place-items-center bg-transparent transition hover:scale-[1.03] focus:outline-none md:h-20 md:w-32 ${
-                isBasecampLogoShaking
-                  ? "animate-[basecamp-logo-shake_220ms_ease-in-out]"
-                  : ""
-              }`}
-            >
-              <Image
-                src="/brand/bay-space-logo.png"
-                alt=""
-                width={1148}
-                height={736}
-                priority
-                className={`h-full w-full object-contain ${
-                  guestMode
-                    ? "opacity-80 drop-shadow-[0_0_8px_rgba(114,193,106,0.35)]"
-                    : "drop-shadow-[0_0_10px_rgba(57,255,20,0.55)]"
-                }`}
-              />
-              <span className="sr-only">
-                {guestMode ? "Bay Space home" : "Basecamp"}
-              </span>
-            </Link>
-          </div>
-
-          {!guestMode
-            ? renderTab(
-                baySpaceTabs[1],
-                "order-3 w-[calc(50%-0.25rem)] max-w-44 md:order-4 md:w-auto md:max-w-none",
-              )
-            : null}
-          {renderTab(
-            baySpaceTabs[2],
-            "order-4 w-full max-w-44 md:order-5 md:w-auto md:max-w-none",
+    <header className={styles.header}>
+      <div className={styles.masthead}>
+        <Link href={briefingHref} aria-label="Bay Space — Briefing Room" aria-current={pathname.startsWith("/briefing-room") ? "page" : undefined} className={styles.brand} onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+          window.dispatchEvent(new Event("bay-space-minimize-posts"));
+          if (pathname.startsWith("/briefing-room")) {
+            event.preventDefault();
+            window.dispatchEvent(new Event("bay-space-return-to-briefing-room"));
+          }
+        }}>
+          <Image src="/brand/bay-space-logo.png" alt="Bay Space" width={1148} height={736} priority />
+        </Link>
+        <div className={styles.headerLinks}>
+          <Link href="/library" aria-current={pathname.startsWith("/library") ? "page" : undefined}>Library</Link>
+          <Link href={briefingHref} aria-current={pathname.startsWith("/briefing-room") ? "page" : undefined}>Briefing Room</Link>
+          {member ? (
+            <Link href={`/profile/${member.member}`} className={styles.account}>My profile<span aria-hidden="true">↗</span></Link>
+          ) : (
+            <div className={styles.loginSlot} ref={loginRef}>
+              <button ref={loginButtonRef} type="button" className={styles.account} aria-haspopup="dialog" aria-expanded={showLogin} onClick={() => { setShowUnlock(false); setShowLogin(open => !open); }}>Log in<span aria-hidden="true">↗</span></button>
+              {showLogin ? (
+                <div className={`${styles.unlockBubble} ${styles.loginBubble}`} role="dialog" aria-label="Log in">
+                  <button className={styles.close} type="button" aria-label="Close login" onClick={() => { setShowLogin(false); loginButtonRef.current?.focus(); }}>×</button>
+                  <h2>Welcome back</h2>
+                  <MemberLookup variant="welcome" />
+                  <Link href="/join-the-circle">Create an account<span aria-hidden="true">↗</span></Link>
+                </div>
+              ) : null}
+            </div>
           )}
         </div>
-
-        {!guestMode && !activeMember ? (
-          <div className="mx-auto mt-3 flex w-full max-w-6xl justify-center">
-            <div className="w-full max-w-md">
-              <MemberLookup />
+      </div>
+      <nav aria-label="Main navigation" className={`${styles.navigation} bay-mobile-navigation`}>
+        <div className={`${styles.cryptiSlot} ${styles.slot}`} ref={unlockRef}>
+          {cryptiAccess ? (
+            <Link href="/crypti" className={`${styles.tab} ${styles.crypti}`} aria-label="+Crypti">
+              <NavIcon name="crypti" /><span>+Crypti</span>
+            </Link>
+          ) : (
+            <button ref={lockButtonRef} type="button" className={`${styles.tab} ${styles.crypti}`} aria-label="+Crypti — learn how to unlock" aria-haspopup="dialog" aria-expanded={showUnlock} onClick={() => setShowUnlock(open => !open)}>
+              <NavIcon name="crypti" /><span>+Crypti <svg className={styles.lock} viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor"><rect x="3" y="5" width="6" height="5" rx="1" /><path d="M4 5V3a2 2 0 0 1 4 0v2" /></svg></span>
+            </button>
+          )}
+          {showUnlock && !cryptiAccess ? (
+            <div role="dialog" aria-label="Unlock +Crypti" className={styles.unlockBubble}>
+              <button type="button" aria-label="Close +Crypti message" className={styles.close} onClick={() => { setShowUnlock(false); lockButtonRef.current?.focus(); }}>×</button>
+              <span className={styles.bubbleEyebrow}>A little further out</span>
+              <h2>Unlock +Crypti</h2>
+              <p>Read posts, comment, and interact to level up and unlock this.</p>
+              <Link href={member ? `${briefingHref}&panel=rank` : "/join-the-circle"} onClick={() => setShowUnlock(false)}>{member ? "See your progress" : "Join the circle"}<span aria-hidden="true">↗</span></Link>
             </div>
+          ) : null}
+        </div>
+        {tabs.map(tab => (
+          <div className={styles.slot} key={tab.href}>
+            <Link href={tab.href} onClick={event => navigate(event, tab.href)} aria-current={pathname === tab.href || pathname.startsWith(`${tab.href}/`) || (tab.href === "/facts-on-news" && pathname === "/daily-food") ? "page" : undefined} className={`${styles.tab} ${tab.className ?? ""}`}>
+              <NavIcon name={tab.icon} /><span>{tab.label}</span>
+            </Link>
           </div>
-        ) : null}
+        ))}
       </nav>
-    </>
+    </header>
   );
+}
+
+export default function HomeBar(props: HomeBarProps) {
+  const pathname = usePathname();
+  // +Crypti intentionally keeps its original theme and navigation behavior.
+  if (pathname === "/crypti" || pathname.startsWith("/crypti/")) return <LegacyHomeBar {...props} />;
+  return <FutureHomeBar />;
 }

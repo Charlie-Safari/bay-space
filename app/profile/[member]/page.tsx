@@ -174,7 +174,7 @@ export default async function PublicProfile({ params }: PublicProfileProps) {
 
       <section className={styles.content}>
         <p className={styles.breadcrumb}>
-          C:\BAY-SPACE\PROFILE&gt; PUBLIC
+          Bay Space / Public profile
         </p>
         <div className={styles.header}>
           <h1 className={styles.title}>

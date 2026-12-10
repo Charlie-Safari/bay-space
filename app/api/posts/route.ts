@@ -8,6 +8,7 @@ import {
   dailyFoodCategories,
   defaultDailyFoodCategory,
 } from "../../../lib/daily-food-categories";
+import { isPostScope, matchesPostScope } from "../../../lib/post-era";
 import { getCurrentMember } from "../../../lib/bay-space-session";
 import { BayPostCategory } from "../../../lib/bay-space-types";
 import {
@@ -49,6 +50,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category") ?? undefined;
+    const scope = searchParams.get("scope") ?? "all";
     const member = await getCurrentMember();
     const hasCryptiAccess = Boolean(member && canAccessCrypti(member));
 
@@ -56,11 +58,18 @@ export async function GET(request: Request) {
       return Response.json({ message: "Invalid category" }, { status: 400 });
     }
 
-    const posts = await listPosts(category);
+    if (!isPostScope(scope)) {
+      return Response.json({ message: "Invalid post scope" }, { status: 400 });
+    }
+
+    const posts = await listPosts(category, {
+      includeCommentCounts: searchParams.get("include") === "engagement",
+    });
     const visiblePosts = posts.filter(
       (post) =>
         canReadCategory(member, post.category) &&
-        (hasCryptiAccess || post.meta?.cryptiPost !== "true"),
+        (hasCryptiAccess || post.meta?.cryptiPost !== "true") &&
+        matchesPostScope(post, scope),
     );
 
     return Response.json({ posts: visiblePosts });

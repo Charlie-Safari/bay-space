@@ -17,7 +17,7 @@ export default function CodeAccessDock({
   );
 
   return (
-    <div className="fixed bottom-4 left-4 z-20 w-[min(calc(100vw-2rem),24rem)]">
+    <div className="fixed bottom-[calc(1rem+var(--bay-bottom-nav-space,0px))] left-4 z-20 w-[min(calc(100vw-2rem),24rem)]">
       <div
         className={`w-fit border-2 bg-black p-2 ${
           muted

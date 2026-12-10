@@ -25,7 +25,7 @@ export default async function BriefingRoom({ searchParams }: BriefingRoomProps) 
 
       <section className={`${styles.content} bay-briefing-copy mx-auto flex min-h-[calc(100vh-89px)] w-full max-w-6xl flex-col justify-center px-4 py-16`}>
         <p className={`${styles.breadcrumb} mb-4 uppercase`}>
-          c:\bay-space\briefing-room&gt; gate
+          Your space / Briefing Room
         </p>
         <BriefingRoomGate
           initialInboxMember={inboxMember}

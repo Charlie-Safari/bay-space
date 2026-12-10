@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import DosCodeBox from "./dos-code-box";
 import { BayPost, getBayPosts, normalizeShelfLabel } from "./post-store";
+import { getArchive2026PostHref, isArchived2026Post } from "../../lib/post-era";
 
 const libraryCodes: Record<string, string> = {
   "safari1": "/library/admin-index",
@@ -29,6 +30,10 @@ export default function LibraryCodeSearch() {
     );
 
     if (matchingPost) {
+      if (isArchived2026Post(matchingPost) && !matchingPost.incognito) {
+        window.location.href = getArchive2026PostHref(matchingPost.id);
+        return;
+      }
       window.location.hash = `library-${matchingPost.id}`;
     }
   }

@@ -87,30 +87,7 @@ export default function DosCodeBox({
             : "border-[#1d7f12] shadow-[inset_0_0_12px_rgba(57,255,20,0.14)]"
         }`}
       >
-        <span
-          className={`text-3xl font-black leading-none ${muted ? "text-[#72c16a]" : "text-[#39ff14]"}`}
-          aria-hidden="true"
-        >
-          C&gt;
-        </span>
         <div className="relative min-h-9 flex-1">
-          <div
-            className={`pointer-events-none absolute inset-0 flex items-center text-3xl font-black leading-none tracking-[0.18em] ${
-              muted
-                ? "text-[#72c16a] [text-shadow:0_0_8px_rgba(114,193,106,0.35)]"
-                : "text-[#39ff14] [text-shadow:0_0_10px_#39ff14]"
-            }`}
-            aria-hidden="true"
-          >
-            <span>{code}</span>
-            <span
-              className={`ml-1 h-8 w-5 animate-pulse ${
-                muted
-                  ? "bg-[#72c16a] shadow-[0_0_8px_rgba(114,193,106,0.35)]"
-                  : "bg-[#39ff14] shadow-[0_0_10px_#39ff14]"
-              }`}
-            />
-          </div>
           <input
             ref={inputRef}
             id={id}
@@ -120,9 +97,13 @@ export default function DosCodeBox({
             maxLength={maxLength}
             value={code}
             onChange={handleChange}
-            className="absolute inset-0 w-full bg-transparent text-3xl font-black leading-none tracking-[0.18em] text-transparent caret-transparent outline-none"
+            placeholder="Enter a code"
+            className="absolute inset-0 w-full bg-transparent px-2 text-base leading-none outline-none"
           />
         </div>
+        <button type="submit" className="min-h-9 rounded-xl border border-[#72c16a] px-3 text-sm text-[#d7ffd0]">
+          Open
+        </button>
       </div>
       {message ? (
         <p className={`mt-3 min-h-4 text-xs uppercase tracking-[0.18em] ${muted ? "text-[#bfd0bc]" : "text-[#d7ffd0]"}`}>

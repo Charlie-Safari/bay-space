@@ -14,10 +14,11 @@ type CurrentEventRatingScaleProps = {
   saving: boolean;
   onChange: (value: number) => void;
   onVote: () => void;
+  onGuestVote?: () => void;
 };
 
 export default function CurrentEventRatingScale({
-  title, labels, value, savedValue, voteCount, otherVoteCounts, disabled, saving, onChange, onVote,
+  title, labels, value, savedValue, voteCount, otherVoteCounts, disabled, saving, onChange, onVote, onGuestVote,
 }: CurrentEventRatingScaleProps) {
   const titleId = useId();
   const legendId = useId();
@@ -43,12 +44,12 @@ export default function CurrentEventRatingScale({
         step="1"
         value={position || 1}
         data-unrated={position === 0}
-        onChange={(event) => onChange(Number(event.target.value))}
-        onPointerDown={() => { if (value === 0) onChange(1); }}
+        onChange={(event) => onGuestVote ? onGuestVote() : onChange(Number(event.target.value))}
+        onPointerDown={() => { if (onGuestVote) { onGuestVote(); return; } if (value === 0) onChange(1); }}
         onKeyDown={(event) => {
           if (value === 0 && (event.key === " " || event.key === "Enter" || event.key === "ArrowLeft" || event.key === "Home")) {
             event.preventDefault();
-            onChange(1);
+            if (onGuestVote) onGuestVote(); else onChange(1);
           }
         }}
         disabled={disabled || saving || savedValue !== null}
@@ -75,8 +76,8 @@ export default function CurrentEventRatingScale({
       </div>
       <button
         type="button"
-        disabled={disabled || saving || (savedValue === null && value === 0)}
-        onClick={onVote}
+        disabled={disabled || saving || (!onGuestVote && savedValue === null && value === 0)}
+        onClick={onGuestVote ?? onVote}
         className="bay-terminal-copy w-fit border border-[#39ff14] px-3 py-2 text-xs text-[#39ff14] transition hover:bg-[#39ff14] hover:text-black focus:outline-none focus:ring-2 focus:ring-[#d7ffd0] disabled:cursor-not-allowed disabled:border-[#1d7f12] disabled:text-[#7f9f78] disabled:hover:bg-transparent disabled:hover:text-[#7f9f78]"
       >
         {saving ? "saving" : savedValue !== null ? "remove vote" : "vote"}

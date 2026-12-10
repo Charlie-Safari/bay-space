@@ -139,7 +139,11 @@ export const howToTopics: GuideTopic[] = [
                 : `${count(rank.minLifetimePoints)} lifetime points`;
             return {
               label: `${rank.label} · ${requirement}`,
-              detail: [rankAccess[rank.id], checklist ? `Participation totals required: ${checklist}.` : ""]
+              detail: [
+                rankAccess[rank.id],
+                checklist ? `Participation totals required: ${checklist}.` : "",
+                rank.id === "poster" ? "Sharing is optional for the Reader I to Poster I promotion." : "",
+              ]
                 .filter(Boolean).join(" "),
             };
           }),

@@ -22,7 +22,7 @@ export default async function CircleMember({ searchParams }: CircleMemberProps) 
 
       <section className="mx-auto flex min-h-[calc(100vh-89px)] w-full max-w-6xl flex-col justify-center px-4 py-16">
         <p className="mb-4 text-sm uppercase tracking-[0.32em] text-[#d7ffd0]">
-          c:\bay-space\circle\member&gt; active
+          Your account / Membership
         </p>
         <h1 className="text-4xl font-black uppercase tracking-[0.16em] text-[#39ff14] [text-shadow:0_0_16px_#39ff14] sm:text-6xl">
           Member: {member} - {name}

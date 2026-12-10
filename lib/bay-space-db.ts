@@ -2887,7 +2887,10 @@ export async function revokeMemberSession(token: string) {
   });
 }
 
-export async function listPosts(category?: string) {
+export async function listPosts(
+  category?: string,
+  options: { includeCommentCounts?: boolean } = {},
+) {
   const query: Record<string, string | number | boolean | undefined> = {
     deleted_at: "is.null",
     moderation_status: "eq.active",
@@ -2902,7 +2905,7 @@ export async function listPosts(category?: string) {
   const posts = await supabaseRequest<PostRow[]>("posts", { query });
   const publicPosts = posts.map(publicPost);
 
-  if (category !== "theory" || posts.length === 0) {
+  if ((category !== "theory" && !options.includeCommentCounts) || posts.length === 0) {
     return publicPosts;
   }
 

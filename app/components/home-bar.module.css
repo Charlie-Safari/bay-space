@@ -1,0 +1,198 @@
+.matrix,
+.homeWordmark,
+.mobileOnly {
+  display: none;
+}
+
+/* Compact screens, plus large touch tablets in either orientation. */
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  .shell {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .mobileOnly {
+    display: block;
+  }
+
+  .navigation {
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 0;
+    height: var(--bay-bottom-nav-space);
+    padding: 18px max(8px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    isolation: isolate;
+    background: linear-gradient(180deg, rgb(0 5 1 / 90%), #010501 74%);
+    border-top: 1px solid rgb(114 193 106 / 18%);
+    box-shadow: 0 -10px 28px rgb(0 0 0 / 72%);
+    backdrop-filter: blur(14px);
+  }
+
+  .matrix {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(32, 1fr);
+    overflow: hidden;
+    color: #69e64c;
+    opacity: 0.2;
+    mask-image: linear-gradient(transparent, #000 32%, #000 85%, transparent);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .matrix span {
+    justify-self: center;
+    margin-top: -40px;
+    font: 9px / 11px "Courier New", monospace;
+    white-space: pre;
+    text-shadow: 0 0 5px rgb(57 255 20 / 45%);
+  }
+
+  .matrix span:nth-child(3n) {
+    margin-top: -13px;
+    opacity: 0.55;
+  }
+
+  .matrix span:nth-child(4n) {
+    margin-top: -70px;
+    opacity: 0.7;
+  }
+
+  .navigation .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1.12fr 1.15fr 1.12fr 1fr;
+    align-items: center;
+    gap: clamp(4px, 1vw, 10px);
+    height: 72px;
+    max-width: 850px;
+  }
+
+  .tabs .tabSlot,
+  .tabs .homeSlot {
+    grid-row: 1;
+    order: initial;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .cryptiSlot { grid-column: 1; }
+  .conspiracySlot { grid-column: 2; }
+  .homeSlot { grid-column: 3; }
+  .eventsSlot { grid-column: 4; }
+  .pollsSlot { grid-column: 5; }
+
+  /* Keep Bay Space centered when an account has no +Crypti access. */
+  .navigation:not([data-crypti]) .conspiracySlot {
+    grid-column: 1 / span 2;
+    justify-self: center;
+    max-width: 150px;
+  }
+
+  .navigation[data-guest] .pollsSlot {
+    grid-column: 4 / span 2;
+    justify-self: center;
+    max-width: 150px;
+  }
+
+  .tabs .tab {
+    width: 100%;
+    min-height: 50px;
+    padding: 7px 3px;
+    border: 1px solid rgb(122 219 104 / 65%);
+    border-radius: 13px;
+    background: linear-gradient(180deg, rgb(11 30 10 / 85%), rgb(0 5 1 / 96%));
+    color: #b3e7a7;
+    box-shadow: inset 0 1px 3px rgb(160 255 130 / 14%), 0 0 8px rgb(57 255 20 / 8%);
+    font-family: "Courier New", Courier, monospace;
+    font-size: clamp(0.55rem, 2.25vw, 0.85rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.025em;
+    text-shadow: 0 0 6px rgb(128 255 100 / 20%);
+    backdrop-filter: none;
+  }
+
+  .conspiracySlot .tab {
+    font-size: clamp(0.5rem, 2.25vw, 0.85rem);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .tabs .tab:hover,
+  .tabs .tab[aria-current="page"] {
+    border-color: #a0f88c;
+    background: linear-gradient(180deg, #163712, #031002);
+    color: #e1ffd8;
+    box-shadow: inset 0 0 10px rgb(114 193 106 / 15%), 0 0 12px rgb(57 255 20 / 22%);
+    transform: none;
+  }
+
+  .tabs .cryptiTab {
+    border-color: rgb(89 214 255 / 70%);
+    background: linear-gradient(180deg, rgb(8 28 39 / 90%), #02090f);
+    color: #7bdcff;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 7px rgb(89 214 255 / 35%);
+    box-shadow: inset 0 1px 3px rgb(143 224 255 / 15%), 0 0 9px rgb(89 214 255 / 12%);
+  }
+
+  .tabs .cryptiTab:hover,
+  .tabs .cryptiTab[aria-current="page"] {
+    border-color: #a4eaff;
+    background: linear-gradient(180deg, #123749, #03101b);
+    color: #e2faff;
+    box-shadow: inset 0 0 10px rgb(89 214 255 / 16%), 0 0 12px rgb(89 214 255 / 28%);
+  }
+
+  .tabs .desktopLabel,
+  .homeImage {
+    display: none;
+  }
+
+  .tabs .mobileLabel {
+    display: inline;
+  }
+
+  .tabs .homeLink {
+    --home-glow: inset 0 0 8px rgb(111 255 47 / 35%), 0 0 5px #81ff33, 0 0 15px rgb(92 255 24 / 58%), 0 0 28px rgb(57 255 20 / 18%);
+    width: 100%;
+    height: 72px;
+    margin-top: -8px;
+    border: 2px solid #9dff68;
+    border-radius: 16px;
+    background: radial-gradient(ellipse at top, rgb(68 159 25 / 20%), transparent 70%), #020b02;
+    color: #9dff7d;
+    box-shadow: var(--home-glow);
+    text-shadow: 0 0 8px rgb(111 255 64 / 60%);
+  }
+
+  .tabs .homeLink:focus:not(:focus-visible) {
+    box-shadow: var(--home-glow) !important;
+  }
+
+  .homeWordmark {
+    display: block;
+    font-family: "Courier New", Courier, monospace;
+    font-size: clamp(0.9rem, 3.4vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .tab:focus-visible,
+  .homeLink:focus-visible {
+    outline: 2px solid #e1ffd8;
+    outline-offset: 3px;
+  }
+
+  .lookup {
+    padding-inline: 1rem;
+  }
+}

@@ -4,7 +4,8 @@ import BayRankBadge from "../../components/bay-rank-badge";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BayPost, getBayPostsByCategory } from "../../components/post-store";
+import { BayPost, getBayPosts } from "../../components/post-store";
+import { getArchive2026PostHref, isArchived2026Post } from "../../../lib/post-era";
 import CopyPostLinkButton from "../../components/copy-post-link-button";
 import BlackLightLink from "../../components/black-light-link";
 import FavoriteButton from "../../components/favorite-button";
@@ -42,8 +43,17 @@ export default function TopStoryPost({ postId = "" }: TopStoryPostProps) {
 
   useEffect(() => {
     function syncPosts() {
-      getBayPostsByCategory("daily-food").then((savedPosts) => {
-        setPosts(savedPosts.filter((post) => !post.incognito));
+      getBayPosts().then((savedPosts) => {
+        const linkedPost = savedPosts.find((post) => post.id === postId && !post.incognito && post.meta?.cryptiPost !== "true");
+        if (linkedPost && isArchived2026Post(linkedPost)) {
+          window.location.replace(getArchive2026PostHref(linkedPost.id));
+          return;
+        }
+        setPosts(savedPosts.filter((post) =>
+          !post.incognito && post.meta?.cryptiPost !== "true" &&
+          (post.category === "daily-food" || post.category === "top-story") &&
+          !isArchived2026Post(post),
+        ));
       });
     }
 
@@ -73,10 +83,10 @@ export default function TopStoryPost({ postId = "" }: TopStoryPostProps) {
       window.removeEventListener("storage", syncReader);
       window.removeEventListener("bay-space-auth", syncReader);
     };
-  }, []);
+  }, [postId]);
 
   const post =
-    posts.find((savedPost) => savedPost.id === postId) ?? posts[0] ?? null;
+    (postId ? posts.find((savedPost) => savedPost.id === postId) : posts[0]) ?? null;
   const displayedPostId = post?.id;
 
   useEffect(() => {

@@ -5,6 +5,7 @@ import BayRankBadge from "../components/bay-rank-badge";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { getArchive2026PostHref, isArchived2026Post } from "../../lib/post-era";
 import CopyPostLinkButton from "../components/copy-post-link-button";
 import BlackLightLink from "../components/black-light-link";
 import FavoriteButton from "../components/favorite-button";
@@ -14,6 +15,7 @@ import TerminalLoadingShell from "../components/terminal-loading-shell";
 import {
   BayPost,
   getBayPostsByCategory,
+  redirectArchivedPostLink,
   postStoreEvent,
 } from "../components/post-store";
 import {
@@ -240,8 +242,18 @@ export default function DfHeadlineTerminal({
 
   useEffect(() => {
     function syncPosts() {
-      getBayPostsByCategory("daily-food").then((nextPosts) => {
-        setPosts(nextPosts);
+      if (!unlockedReference) void redirectArchivedPostLink("daily-food", getPostHashId());
+      getBayPostsByCategory("daily-food", unlockedReference ? "all" : "active").then((nextPosts) => {
+        const reference = normalizeLookupText(unlockedReference);
+        const archivedReference = reference ? nextPosts.find((post) =>
+          !post.incognito && isArchived2026Post(post) &&
+          [String(post.meta?.dailyFoodCode ?? ""), post.shelfCode ?? ""].some((code) => normalizeLookupText(code) === reference),
+        ) : undefined;
+        if (archivedReference) {
+          window.location.replace(getArchive2026PostHref(archivedReference.id));
+          return;
+        }
+        setPosts(nextPosts.filter((post) => !isArchived2026Post(post) || (Boolean(unlockedReference) && post.incognito)));
         setHasSyncedPosts(true);
       });
     }
@@ -290,7 +302,7 @@ export default function DfHeadlineTerminal({
       window.removeEventListener("bay-space-auth", syncFavorites);
       window.removeEventListener(favoriteStoreEvent, syncFavorites);
     };
-  }, []);
+  }, [unlockedReference]);
 
   useEffect(() => {
     let isMounted = true;
@@ -316,6 +328,7 @@ export default function DfHeadlineTerminal({
 
   useEffect(() => {
     function syncPostHash() {
+      void redirectArchivedPostLink("daily-food", getPostHashId());
       setHashPostId(getPostHashId());
     }
 
@@ -660,18 +673,16 @@ export default function DfHeadlineTerminal({
             : "CURRENT EVENTS";
   const screenPath =
     browseMode === "week"
-      ? "c:\\bay-space\\current-events\\this-week"
+      ? "Current Events / This week"
       : browseMode === "month"
-        ? "c:\\bay-space\\current-events\\this-month"
+        ? "Current Events / This month"
         : browseMode === "category"
           ? selectedDailyFoodCategory
-            ? `c:\\bay-space\\current-events\\categories\\${selectedDailyFoodCategory
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, "-")}`
-            : "c:\\bay-space\\current-events\\categories"
+            ? `Current Events / ${selectedDailyFoodCategory}`
+            : "Current Events / Categories"
           : browseMode === "circles"
-            ? "c:\\bay-space\\current-events\\circles"
-            : "c:\\bay-space\\current-events> main";
+            ? "Current Events / Circles"
+            : "Bay Space / Current Events";
 
   function openBrowseMode(mode: Exclude<BrowseMode, "" | "all">) {
     setBrowseMode(mode);
@@ -935,7 +946,7 @@ export default function DfHeadlineTerminal({
           )
         ) : !hasSyncedPosts ? (
           <TerminalLoadingShell
-            label="c:\\bay-space\\facts-on-news> syncing-feed"
+            label="Current Events"
             title="current events"
           />
         ) : displayedPost ? (

@@ -18,6 +18,7 @@ import {
 } from "../components/favorite-store";
 import { recordPostVisit } from "../components/post-visit-client";
 import { isBayoClub } from "../../lib/bay-space-roles";
+import { getArchive2026PostHref, isArchived2026Post } from "../../lib/post-era";
 import {
   formatPointTenths,
   getBaySpacePostPointTenths,
@@ -94,6 +95,9 @@ function getPostChannelLabel(post: BayPost) {
 }
 
 function getPostLinkPath(post: BayPost) {
+  if (isArchived2026Post(post)) {
+    return post.incognito ? `/library#library-${post.id}` : getArchive2026PostHref(post.id);
+  }
   if (post.category === "daily-food") {
     return `/facts-on-news#post-${post.id}`;
   }
@@ -122,7 +126,8 @@ function getLibrarySearchText(post: BayPost) {
     .toLowerCase();
 }
 
-export default function LibraryBoard() {
+export default function LibraryBoard({ initialArchive = false }: { initialArchive?: boolean }) {
+  const [archiveView, setArchiveView] = useState(initialArchive);
   const [query, setQuery] = useState("");
   const [posts, setPosts] = useState<BayPost[]>([]);
   const [members, setMembers] = useState<SavedMember[]>([]);
@@ -135,6 +140,8 @@ export default function LibraryBoard() {
     function syncPosts() {
       getBayPosts().then((savedPosts) => {
         setPosts(savedPosts.filter((post) => !isCryptiPost(post)));
+        const linkedPost = savedPosts.find((post) => post.id === getLibraryHashId());
+        if (linkedPost && !linkedPost.incognito && isArchived2026Post(linkedPost)) setArchiveView(true);
       });
     }
 
@@ -206,6 +213,8 @@ export default function LibraryBoard() {
       }
 
       setOpenPostId(postId);
+      const linkedPost = posts.find((post) => post.id === postId);
+      if (linkedPost && !linkedPost.incognito && isArchived2026Post(linkedPost)) setArchiveView(true);
     }
 
     openFromHash();
@@ -214,7 +223,7 @@ export default function LibraryBoard() {
     return () => {
       window.removeEventListener("hashchange", openFromHash);
     };
-  }, []);
+  }, [posts]);
 
   useEffect(() => {
     if (!openPostId) {
@@ -268,6 +277,12 @@ export default function LibraryBoard() {
 
     return posts
       .filter((post) => {
+        if (archiveView) {
+          return isArchived2026Post(post) && !post.incognito &&
+            (!normalizedQuery || getLibrarySearchText(post).includes(normalizedQuery));
+        }
+
+        if (isArchived2026Post(post) && !post.incognito) return false;
         if (!normalizedQuery) {
           return isLibraryPost(post);
         }
@@ -281,26 +296,42 @@ export default function LibraryBoard() {
       .sort((leftPost, rightPost) =>
         leftPost.title.localeCompare(rightPost.title),
       );
-  }, [posts, query]);
+  }, [posts, query, archiveView]);
+
+  const archiveCount = posts.filter((post) => isArchived2026Post(post) && !post.incognito).length;
 
   return (
     <div className="mt-10 grid max-w-3xl gap-5">
-      <label className="grid w-fit gap-2">
-        <span className="text-xs font-black uppercase tracking-[0.22em] text-[#d7ffd0]">
-          organize
-        </span>
-        <select
-          value="az"
-          className="border border-[#1d7f12] bg-[#001100] px-3 py-2 text-sm font-black uppercase tracking-[0.16em] text-[#39ff14] outline-none focus:ring-2 focus:ring-[#39ff14]"
-          disabled
+      <nav className="flex flex-wrap gap-3" aria-label="Library collections">
+        <Link
+          href="/library"
+          aria-current={!archiveView ? "page" : undefined}
+          className="rounded-full border border-[#72c16a]/40 px-5 py-3 text-sm font-bold"
         >
-          <option value="az">A-Z</option>
-        </select>
-      </label>
+          Library
+        </Link>
+        <Link
+          href="/library?year=2026"
+          aria-current={archiveView ? "page" : undefined}
+          className="rounded-full border border-[#72c16a]/40 px-5 py-3 text-sm font-bold"
+        >
+          2026 archive · {archiveCount}
+        </Link>
+      </nav>
+
+      {archiveView ? (
+        <div>
+          <h2 className="text-3xl font-semibold">2026 archive</h2>
+          <p className="mt-3 text-sm leading-6 text-[#d7ffd0]">
+            Conspiracy, Current Events, and news from the first chapter. Original posts,
+            sources, comments, and interactions are preserved here.
+          </p>
+        </div>
+      ) : null}
 
       <label className="grid gap-2">
         <span className="text-xs font-black uppercase tracking-[0.22em] text-[#d7ffd0]">
-          search library context
+          {archiveView ? "Search the 2026 archive" : "Search the library"}
         </span>
         <input
           value={query}
@@ -337,13 +368,22 @@ export default function LibraryBoard() {
                 className="block w-full text-left focus:outline-none focus:ring-2 focus:ring-[#d7ffd0]"
               >
                 <span className="block text-xs font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
-                  {isLibraryPost(post)
+                  {archiveView
+                    ? `2026 · ${postChannelLabel}`
+                    : isLibraryPost(post)
                     ? `shelf label: ${post.shelfLabel || post.title}`
                     : `${postChannelLabel} tag match`}
                 </span>
                 <span className="mt-2 block text-xs font-black uppercase tracking-[0.16em] text-[#7f9f78]">
                   channel: {postChannelLabel}
                 </span>
+                {archiveView ? (
+                  <time dateTime={post.createdAt} className="mt-2 block text-xs text-[#7f9f78]">
+                    {new Date(post.createdAt).toLocaleDateString("en-US", {
+                      timeZone: "America/Los_Angeles", dateStyle: "medium",
+                    })}
+                  </time>
+                ) : null}
                 <span className="mt-2 block text-xl font-black uppercase tracking-[0.14em]">
                   {post.title}
                 </span>
@@ -446,7 +486,7 @@ export default function LibraryBoard() {
         </div>
       ) : (
         <div className="border-2 border-[#1d7f12] bg-black px-4 py-4 text-sm font-bold uppercase tracking-[0.16em] text-[#d7ffd0]">
-          public stacks cleared
+          {archiveView ? "No archived stories match your search." : "No library entries match your search."}
         </div>
       )}
 

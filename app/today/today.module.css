@@ -1,0 +1,50 @@
+.page { width: min(1180px, 100%); margin: 0 auto; padding: 36px clamp(20px, 5vw, 64px) 70px; color: #e6f7f4; font-family: Arial, Helvetica, sans-serif; }
+.hero { padding: 18px 0 34px; }
+.heroCopy { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; align-items: end; }
+.eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 16px; color: #a3bebc; font-size: 11px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
+.hero .eyebrow { grid-column: 1 / -1; }
+.eyebrow > span { width: 6px; height: 6px; border-radius: 50%; background: var(--bay-accent, #00ffcc); box-shadow: 0 0 12px rgb(0 255 204 / 45%); }
+.hero h1 { grid-row: 2 / span 2; margin: 0; font-size: clamp(34px, 4.5vw, 54px); font-weight: 500; line-height: 1.08; letter-spacing: -.055em; }
+.intro { max-width: 360px; margin: 0; color: #9cb6b8; font-size: 13px; line-height: 1.7; }
+.heroLinks { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 16px; font-size: 11px; color: #adcbca; }
+.heroLinks a { display: flex; align-items: center; gap: 16px; }
+.heroLinks .primaryLink { padding: 10px 14px; border: 1px solid rgb(146 255 220 / 35%); border-radius: 14px; background: linear-gradient(135deg, rgb(0 255 204 / 16%), rgb(0 255 204 / 5%)); color: #c1ffeb; box-shadow: inset 0 1px rgb(255 255 255 / 8%), 0 14px 28px rgb(0 0 0 / 18%); }
+.sectionHeading { display: flex; align-items: end; justify-content: space-between; gap: 20px; scroll-margin-top: 30px; }
+.sectionHeading .eyebrow { margin-bottom: 12px; font-size: 10px; }
+.sectionHeading h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); font-weight: 500; letter-spacing: -.035em; }
+.liveStatus { padding-bottom: 5px; color: #b2ceca; font-size: 11px; white-space: nowrap; }
+.filters { display: flex; flex-wrap: wrap; gap: 7px; margin: 27px 0 12px; }
+.filters button { min-height: 40px; padding: 9px 15px; border: 1px solid rgb(152 205 201 / 13%); border-radius: 12px; background: rgb(16 37 45 / 38%); color: #a7bfc0; font-size: 11px; cursor: pointer; transition: background 180ms, border-color 180ms, color 180ms; }
+.filters button[aria-pressed="true"] { border-color: rgb(140 255 218 / 34%); background: rgb(0 255 204 / 10%); color: #baffdf; }
+.method { margin: 0 0 25px; color: #90abaa; font-size: 10px; line-height: 1.6; }
+.notice { margin-bottom: 20px; color: #d5d7b4; font-size: 12px; }
+.populatedFeed, .storyRows { display: grid; gap: 16px; }
+.populatedFeed { margin-top: 22px; }
+.status { display: grid; justify-items: center; gap: 14px; padding: 80px 22px; color: #beddd5; text-align: center; font-size: 14px; }
+.status h3 { margin: 0; font-size: 20px; font-weight: 500; }
+.status p { color: #9eb8b5; }
+.status button { min-height: 44px; padding: 10px 20px; border: 1px solid rgb(145 255 219 / 35%); border-radius: 12px; color: #b7ffe1; background: rgb(0 255 204 / 9%); cursor: pointer; }
+.loadingOrb { width: 26px; height: 26px; border: 1px solid rgb(0 255 204 / 18%); border-top-color: #9affe0; border-radius: 50%; animation: orbit 1.2s linear infinite; }
+.archiveNote { margin: 35px 0 0; color: #8da9a7; font-size: 11px; line-height: 1.7; }
+.archiveNote a { color: #b0d9cc; text-decoration: underline; text-underline-offset: 3px; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.page :where(a, button):focus-visible { outline: 2px solid #c2ffe8; outline-offset: 5px; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@media (max-width: 600px) {
+  .page { padding-top: 24px; }
+  .hero { padding: 0 0 18px; }
+  .heroCopy { display: block; }
+  .hero .eyebrow { margin-bottom: 10px; font-size: 9px; }
+  .hero h1 { font-size: 34px; }
+  .intro { margin-top: 10px; font-size: 12px; }
+  .heroLinks { display: none; }
+  .sectionHeading { flex-direction: row; align-items: center; gap: 12px; }
+  .sectionHeading .eyebrow { display: none; }
+  .sectionHeading h2 { font-size: 19px; }
+  .liveStatus { font-size: 10px; }
+  .filters { gap: 6px; margin-top: 14px; }
+  .filters button { padding: 8px 12px; font-size: 10px; }
+  .method { margin-bottom: 16px; }
+  .populatedFeed, .storyRows { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .filters button { transition: none; } .loadingOrb { animation: none; } }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { requestGuestVoteLogin } from "./guest-vote-prompt";
 import {
   cryptiTicketVoteCooldownMs,
   cryptiTicketVoteCooldownStoragePrefix,
@@ -37,6 +38,7 @@ export default function TicketVoteButton({
   const [countOverride, setCountOverride] = useState<number | null>(null);
   const [ticketedOverride, setTicketedOverride] = useState<boolean | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
   const count = countOverride ?? initialCount;
   const isTicketed = ticketedOverride ?? isActive;
 
@@ -58,6 +60,7 @@ export default function TicketVoteButton({
       if (!response.ok) {
         if (response.status === 401) {
           setCanVote(false);
+          setIsGuest(!availabilityPath.startsWith("/api/crypti/"));
         }
         return;
       }
@@ -67,6 +70,7 @@ export default function TicketVoteButton({
         nextAt?: number;
         postIds?: string[];
       };
+      setIsGuest(false);
 
       if (typeof data.nextAt === "number") {
         if (Array.isArray(data.postIds)) {
@@ -92,14 +96,17 @@ export default function TicketVoteButton({
     syncAccountAvailability();
     window.addEventListener("storage", syncAvailability);
     window.addEventListener(ticketVoteStoreEvent, syncAvailability);
+    window.addEventListener("bay-space-auth", syncAccountAvailability);
 
     return () => {
       window.removeEventListener("storage", syncAvailability);
       window.removeEventListener(ticketVoteStoreEvent, syncAvailability);
+      window.removeEventListener("bay-space-auth", syncAccountAvailability);
     };
   }, [availabilityPath, isTicketed, postId, resolvedCooldownStoragePrefix]);
 
   async function voteTicket() {
+    if (isGuest) { requestGuestVoteLogin(); return; }
     if (!canVote || isSaving) {
       return;
     }
@@ -115,6 +122,11 @@ export default function TicketVoteButton({
       ticketVotes?: number;
     };
     setIsSaving(false);
+    if (response.status === 401 && !availabilityPath.startsWith("/api/crypti/")) {
+      setIsGuest(true);
+      requestGuestVoteLogin();
+      return;
+    }
 
     if (!response.ok && typeof data.nextTicketVoteAt === "number") {
       setNextTicketVoteAt(
@@ -152,11 +164,11 @@ export default function TicketVoteButton({
     <button
       type="button"
       onClick={voteTicket}
-      disabled={(!canVote && !isTicketed) || isSaving}
+      disabled={(!isGuest && !canVote && !isTicketed) || isSaving}
       className={`text-xl leading-none text-[#39ff14] transition hover:scale-125 focus:outline-none focus:ring-2 focus:ring-[#d7ffd0] ${
         isTicketed
           ? "drop-shadow-[0_0_10px_rgba(57,255,20,0.9)]"
-          : canVote
+          : canVote || isGuest
             ? ""
             : "cursor-not-allowed opacity-35"
       }`}

@@ -192,25 +192,10 @@ export default function JoinCircleForm() {
           isUsernameBlocked ? "animate-[option-shake_180ms_linear]" : ""
         }`}
       >
-        <span
-          className="bay-terminal-field text-xl leading-none text-[#39ff14]"
-          aria-hidden="true"
-        >
-          C&gt;
-        </span>
         <div
           key={signupPhase}
           className="relative min-h-9 flex-1 animate-[signup-field-swipe_240ms_ease-out]"
         >
-          {signupPhase === "username" ? (
-            <div
-              className="bay-terminal-field pointer-events-none absolute inset-0 flex items-center text-base leading-6 text-[#39ff14] [text-shadow:0_0_8px_#39ff14]"
-              aria-hidden="true"
-            >
-              <span>{username}</span>
-              <span className="ml-1 h-5 w-3 animate-pulse bg-[#39ff14] shadow-[0_0_10px_#39ff14]" />
-            </div>
-          ) : null}
           <input
             ref={inputRef}
             id="circle-username"
@@ -231,12 +216,8 @@ export default function JoinCircleForm() {
               setErrorMessage("");
               setIsUsernameBlocked(false);
             }}
-            placeholder={signupPhase === "username" ? "" : "Create a Password"}
-            className={`bay-terminal-field absolute inset-0 w-full bg-transparent text-base leading-6 outline-none placeholder:font-normal placeholder:italic placeholder:text-[#1d7f12] ${
-              signupPhase === "username"
-                ? "text-transparent caret-transparent"
-                : "text-[#39ff14] caret-[#39ff14]"
-            }`}
+            placeholder={signupPhase === "username" ? "Choose your username" : "Create a password"}
+            className="bay-terminal-field absolute inset-0 w-full bg-transparent text-base leading-6 text-[#39ff14] outline-none placeholder:font-normal placeholder:text-[#1d7f12]"
           />
         </div>
       </div>

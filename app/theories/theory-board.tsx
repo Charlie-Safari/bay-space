@@ -8,6 +8,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
   BayPost,
   getBayPostsByCategory,
+  redirectArchivedPostLink,
   postStoreEvent,
 } from "../components/post-store";
 import CopyPostLinkButton from "../components/copy-post-link-button";
@@ -225,6 +226,7 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
 
   useEffect(() => {
     function syncPosts() {
+      void redirectArchivedPostLink("theory", getPostHashId());
       getBayPostsByCategory("theory").then((savedPosts) => {
         setPosts(
           savedPosts.filter((post) => !post.incognito && !isCryptiPost(post)),
@@ -299,6 +301,7 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
   useEffect(() => {
     function syncPostHash() {
       const postId = getPostHashId();
+      void redirectArchivedPostLink("theory", postId);
       const topicTag = getTopicTagParam();
 
       setSelectedTopicTag(topicTag);
@@ -601,16 +604,14 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
         : "CONSPIRACY";
   const screenPath =
     browseMode === "month"
-      ? "c:\\bay-space\\conspiracy\\this-month"
+      ? "Conspiracy / This month"
       : browseMode === "category"
         ? selectedTheoryCategory
-          ? `c:\\bay-space\\conspiracy\\categories\\${selectedTheoryCategory
-              .toLowerCase()
-              .replace(/[^a-z0-9]+/g, "-")}`
-          : "c:\\bay-space\\conspiracy\\categories"
+          ? `Conspiracy / ${selectedTheoryCategory}`
+          : "Conspiracy / Categories"
         : browseMode === "circles"
-          ? "c:\\bay-space\\conspiracy\\circles"
-        : "c:\\bay-space\\conspiracy> main";
+          ? "Conspiracy / Circles"
+        : "Bay Space / Conspiracy";
 
   function returnToMainScreen() {
     setBrowseMode("");

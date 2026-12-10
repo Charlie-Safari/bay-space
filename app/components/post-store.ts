@@ -1,6 +1,11 @@
 "use client";
 
 import type { BayPost, BayPostCategory } from "../../lib/bay-space-types";
+import {
+  getArchive2026PostHref,
+  isArchived2026Post,
+  type PostScope,
+} from "../../lib/post-era";
 
 export type { BayPost, BayPostCategory };
 
@@ -28,8 +33,8 @@ export function getDateKey(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-export async function getBayPosts() {
-  const response = await fetch("/api/posts", { cache: "no-store" });
+export async function getBayPosts(scope: PostScope = "all") {
+  const response = await fetch(`/api/posts?scope=${scope}`, { cache: "no-store" });
 
   if (!response.ok) {
     return [];
@@ -40,8 +45,8 @@ export async function getBayPosts() {
   return data.posts ?? [];
 }
 
-export async function getBayPostsByCategory(category: BayPostCategory) {
-  const response = await fetch(`/api/posts?category=${category}`, {
+export async function getBayPostsByCategory(category: BayPostCategory, scope: PostScope = "active") {
+  const response = await fetch(`/api/posts?category=${category}&scope=${scope}`, {
     cache: "no-store",
   });
 
@@ -52,6 +57,21 @@ export async function getBayPostsByCategory(category: BayPostCategory) {
   const data = (await response.json()) as { posts?: BayPost[] };
 
   return data.posts ?? [];
+}
+
+// Old shared links keep reaching the original article, now in its year shelf.
+// Only requested links are resolved; archived articles do not enter feed state.
+export async function redirectArchivedPostLink(category: BayPostCategory, postId: string) {
+  if (!postId || window.location.pathname.startsWith("/crypti")) return false;
+  try {
+    const archivedPosts = await getBayPostsByCategory(category, "archive-2026");
+    const post = archivedPosts.find((candidate) => candidate.id === postId);
+    if (!post || post.incognito || !isArchived2026Post(post)) return false;
+    window.location.replace(getArchive2026PostHref(post.id));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function saveBayPost(

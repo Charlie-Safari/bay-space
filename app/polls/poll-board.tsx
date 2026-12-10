@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import { requestGuestVoteLogin } from "../components/guest-vote-prompt";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type {
   BayPoll,
   BayPollWagerCurrency,
 } from "../../lib/bay-space-polls";
 
-type PollResponse = {
+export type PollResponse = {
   activeCount: number;
   availableSlots: number;
   canAuthor: boolean;
@@ -161,7 +161,7 @@ function PollComposer({
   );
 }
 
-function PollCard({ poll, data, now, refresh }: { poll: BayPoll; data: PollResponse; now: number; refresh: () => Promise<void> }) {
+export function PollCard({ poll, data, now, refresh }: { poll: BayPoll; data: PollResponse; now: number; refresh: () => Promise<void> }) {
   const [selectedOption, setSelectedOption] = useState("");
   const [wagerCurrency, setWagerCurrency] = useState<BayPollWagerCurrency>("none");
   const [wagerAmount, setWagerAmount] = useState(0);
@@ -177,6 +177,7 @@ function PollCard({ poll, data, now, refresh }: { poll: BayPoll; data: PollRespo
   const closesIn = timeRemaining(poll.closesAt, now);
 
   async function sendVote() {
+    if (!data.isSignedIn) { requestGuestVoteLogin(); return; }
     if (!selectedOption) {
       setMessage("choose an answer");
       return;
@@ -190,6 +191,7 @@ function PollCard({ poll, data, now, refresh }: { poll: BayPoll; data: PollRespo
         method: "POST",
       });
       const result = (await response.json()) as { message?: string };
+      if (response.status === 401) { requestGuestVoteLogin(); return; }
       if (!response.ok) {
         setMessage(result.message ?? "vote not submitted");
         return;
@@ -258,8 +260,8 @@ function PollCard({ poll, data, now, refresh }: { poll: BayPoll; data: PollRespo
             <button
               key={option.id}
               type="button"
-              disabled={!isOpen || hasVoted || !data.canVote}
-              onClick={() => setSelectedOption(option.id)}
+              disabled={!isOpen || hasVoted || (data.isSignedIn && !data.canVote)}
+              onClick={() => { if (!data.isSignedIn) { requestGuestVoteLogin(); return; } setSelectedOption(option.id); }}
               className={`relative overflow-hidden rounded-2xl border px-4 py-3 text-left transition ${isWinner ? "border-[#9bd594]/70" : isSelected ? "border-[#90d587]/70" : "border-[#72c16a]/25"} disabled:cursor-default`}
             >
               <span className="absolute inset-y-0 left-0 bg-[#72c16a]/12" style={{ width: `${option.percentage}%` }} />
@@ -284,7 +286,7 @@ function PollCard({ poll, data, now, refresh }: { poll: BayPoll; data: PollRespo
         </div>
       ) : null}
 
-      {!data.isSignedIn && isOpen ? <Link href="/login" className="mt-5 rounded-full border border-[#90d587]/50 px-4 py-3 text-center text-xs font-black uppercase tracking-[0.18em] text-[#cce2c9] hover:bg-[#72c16a]/12">sign in to vote</Link> : null}
+      {!data.isSignedIn && isOpen ? <button type="button" onClick={requestGuestVoteLogin} className="mt-5 rounded-full border border-[#90d587]/50 px-4 py-3 text-center text-xs font-black uppercase tracking-[0.18em] text-[#cce2c9] hover:bg-[#72c16a]/12">Vote</button> : null}
       {data.isSignedIn && isOpen && !data.canVote && !hasVoted ? <p className="mt-5 text-xs text-[#a9cda5]">Poll voting unlocks at Poster I.</p> : null}
 
       <div className="mt-auto pt-5">
@@ -351,7 +353,7 @@ export default function PollBoard({ initialCreate = false }: { initialCreate?: b
     <div>
       <div>
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.32em] text-[#9abc96]">c:\bay-space\polls&gt; public-board</p>
+          <p className="text-xs font-black uppercase tracking-[0.32em] text-[#9abc96]">Bay Space / Community polls</p>
           <h1 className="mt-4 text-5xl font-black uppercase tracking-[0.12em] text-[#72c16a] [text-shadow:0_0_24px_rgba(114,193,106,0.35)] sm:text-7xl">Polls</h1>
         </div>
       </div>

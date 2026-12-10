@@ -10,6 +10,7 @@ import type {
 } from "../../lib/bay-space-types";
 import type { BayoCardId } from "../../lib/bay-space-ranks";
 import CurrentEventRatingScale from "./current-event-rating-scale";
+import { requestGuestVoteLogin } from "./guest-vote-prompt";
 import BayRankBadge from "./bay-rank-badge";
 import { canUsePosterParticipation } from "../../lib/bay-space-roles";
 
@@ -213,9 +214,10 @@ export default function PostEngagementPanel({
   }
 
   async function saveTruthVote(dimension: "truth" | "relevance" = "truth") {
-    if (!isLoggedIn || isVoting || isLoading) {
+    if (isVoting || isLoading) {
       return;
     }
+    if (!(isLoggedIn ?? hasCommentSession)) { requestGuestVoteLogin(); return; }
 
     const score = dimension === "truth" ? truthScore : relevanceScore;
     const savedScore = dimension === "truth"
@@ -238,6 +240,7 @@ export default function PostEngagementPanel({
         },
       );
       const data = (await response.json()) as TruthVoteResponse;
+      if (response.status === 401) { requestGuestVoteLogin(); return; }
 
       if (data.summary) {
         setTruthSummary(data.summary);
@@ -302,6 +305,7 @@ export default function PostEngagementPanel({
     truthSummary.userScore === truthScore ? "undo vote" : "vote";
   const commentCharacterCount = getCharacterCount(commentBody);
   const commentLocked = isLoading || !canComment;
+  const guestVoting = !(isLoggedIn ?? hasCommentSession);
   const lacksCommentPoints =
     isCurrentEvents &&
     availablePoints !== null &&
@@ -318,7 +322,8 @@ export default function PostEngagementPanel({
             savedValue={truthSummary.userScore}
             voteCount={truthSummary.voteCount}
             otherVoteCounts={truthSummary.otherVoteCounts}
-            disabled={!isLoggedIn || isLoading || isVoting}
+            disabled={isLoading || isVoting}
+            onGuestVote={guestVoting ? requestGuestVoteLogin : undefined}
             saving={votingDimension === "truth"}
             onChange={setTruthScore}
             onVote={() => saveTruthVote("truth")}
@@ -330,7 +335,8 @@ export default function PostEngagementPanel({
             savedValue={truthSummary.relevance?.userScore ?? null}
             voteCount={truthSummary.relevance?.voteCount ?? 0}
             otherVoteCounts={truthSummary.relevance?.otherVoteCounts}
-            disabled={!isLoggedIn || isLoading || isVoting}
+            disabled={isLoading || isVoting}
+            onGuestVote={guestVoting ? requestGuestVoteLogin : undefined}
             saving={votingDimension === "relevance"}
             onChange={setRelevanceScore}
             onVote={() => saveTruthVote("relevance")}
@@ -359,13 +365,13 @@ export default function PostEngagementPanel({
             max="11"
             step="1"
             value={truthScore}
-            onChange={(event) => setTruthScore(Number(event.target.value))}
+            onChange={(event) => guestVoting ? requestGuestVoteLogin() : setTruthScore(Number(event.target.value))}
             className="w-full accent-[#39ff14]"
             aria-label="Truth scale"
           />
           <button
             type="button"
-            disabled={!isLoggedIn || isVoting}
+            disabled={isLoading || isVoting}
             onClick={() => saveTruthVote()}
             className="bay-terminal-copy w-fit border border-[#39ff14] px-3 py-2 text-xs text-[#39ff14] transition hover:bg-[#39ff14] hover:text-black focus:outline-none focus:ring-2 focus:ring-[#d7ffd0] disabled:cursor-not-allowed disabled:border-[#1d7f12] disabled:text-[#7f9f78] disabled:hover:bg-transparent disabled:hover:text-[#7f9f78]"
           >

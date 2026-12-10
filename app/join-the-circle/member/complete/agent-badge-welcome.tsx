@@ -49,11 +49,11 @@ export default function AgentBadgeWelcome({ member }: AgentBadgeWelcomeProps) {
   const transmission = useMemo(
     () =>
       [
-        "BAY SPACE IDENTIFICATION SYSTEM",
-        "CLEARANCE RECORD FOUND...",
+        "Welcome to Bay Space",
+        "Your membership is ready.",
         "",
-        `EXPLORER NUMBER: #${member}`,
-        `RANK: LEVEL ${rankLevel} — ${rankLabel.toUpperCase()}`,
+        `Explorer #${member}`,
+        `Level ${rankLevel} · ${rankLabel}`,
         "",
         "Explore Conspiracy and Current Events, earn points, and climb toward Graduation.",
       ].join("\n"),
@@ -201,7 +201,7 @@ export default function AgentBadgeWelcome({ member }: AgentBadgeWelcomeProps) {
         <div className={styles.badgeFrame}>
           <Image
             src="/global-logo-bay-space.png"
-            alt="Bay Space global terminal badge"
+            alt="Bay Space membership badge"
             width={1748}
             height={1766}
             priority
@@ -210,14 +210,14 @@ export default function AgentBadgeWelcome({ member }: AgentBadgeWelcomeProps) {
         </div>
 
         <div className={styles.terminalPanel}>
-          <p className={styles.path}>c:\bay-space\identity&gt; issue-badge</p>
+          <p className={styles.path}>Your identity / Welcome to Bay Space</p>
 
           {phase === "checking" ? (
-            <p className={styles.checking}>checking clearance...</p>
+            <p className={styles.checking}>Preparing your membership…</p>
           ) : phase === "destroying" ? (
             <div className={styles.destroyMessage}>
-              <span>TRANSMISSION COMPLETE</span>
-              <strong>THIS MESSAGE WILL NOW SELF-DESTRUCT...</strong>
+              <span>Welcome aboard</span>
+              <strong>Your space is ready.</strong>
             </div>
           ) : (
             <>
@@ -233,7 +233,7 @@ export default function AgentBadgeWelcome({ member }: AgentBadgeWelcomeProps) {
               {phase === "ready" ? (
                 <div className={styles.readyArea}>
                   <p className={styles.verified}>
-                    identity verified // badge issued
+                    Your membership is ready
                   </p>
                   <button
                     type="button"

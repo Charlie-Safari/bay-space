@@ -19,7 +19,7 @@ export default async function TopStoryPostPage({
 
       <section className="mx-auto flex min-h-[calc(100vh-89px)] w-full max-w-6xl flex-col justify-center px-4 py-16">
         <p className="mb-4 text-sm uppercase tracking-[0.32em] text-[#d7ffd0]">
-          c:\bay-space\top-story&gt; full-post
+          News / Story
         </p>
         <h1 className="text-4xl font-black uppercase tracking-[0.16em] text-[#39ff14] [text-shadow:0_0_16px_#39ff14] sm:text-6xl">
           top story
@@ -28,7 +28,7 @@ export default async function TopStoryPostPage({
           href="/news"
           className="mb-8 mt-6 w-fit border border-[#39ff14] px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-[#39ff14] transition hover:bg-[#39ff14] hover:text-black focus:outline-none focus:ring-2 focus:ring-[#d7ffd0]"
         >
-          back to banner
+          Back to news
         </Link>
         <TopStoryPost postId={id} />
       </section>

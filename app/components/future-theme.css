@@ -1,0 +1,306 @@
+/* The 2027 palette is scoped. +Crypti never receives bay-future. */
+.bay-future {
+  --bay-accent: #00ffcc;
+  --bay-mint: #a9ffd7;
+  --bay-blue: #73a7ff;
+  --bay-violet: #a893ff;
+  --bay-ink: #050c14;
+  --bay-text: #e7f4f7;
+  --bay-muted: #9aafb9;
+  --bay-glass: rgb(13 29 40 / 74%);
+  --bay-border: rgb(168 224 232 / 16%);
+  --bay-font: "Avenir Next", Avenir, "Segoe UI", Arial, sans-serif;
+  font-family: var(--bay-font);
+  color: var(--bay-text);
+  color-scheme: dark;
+}
+
+@supports (color: color(display-p3 0 1 0.72)) {
+  @media (color-gamut: p3) {
+    .bay-future {
+      --bay-accent: color(display-p3 0 1 0.72);
+      --bay-mint: color(display-p3 0.65 1 0.84);
+      --bay-blue: color(display-p3 0.42 0.66 1);
+      --bay-violet: color(display-p3 0.66 0.56 1);
+    }
+  }
+}
+
+.bay-future main {
+  background: transparent !important;
+  color: var(--bay-text);
+  font-family: var(--bay-font) !important;
+}
+
+.bay-future main::before,
+.bay-future main::after {
+  background: none !important;
+}
+
+.bay-future :is(.bay-terminal-copy, .bay-terminal-field, .bay-briefing-copy, .font-mono, [class*="font-[Courier"], [class*="font-[Geist_Mono"]) {
+  font-family: var(--bay-font) !important;
+  letter-spacing: 0.015em;
+}
+
+.bay-future :is(p, span, label, button, a, summary, legend) {
+  font-family: var(--bay-font) !important;
+}
+
+.bay-future [class*="text-shadow"] {
+  text-shadow: none !important;
+}
+
+.bay-future .bay-terminal-copy {
+  font-weight: 600;
+  text-transform: none;
+}
+
+.bay-future .dos-type-command {
+  max-width: none;
+  animation: none;
+}
+
+.bay-future [class*="__carnivalCard"]::after {
+  display: none;
+}
+
+.bay-future :is(h1, h2, h3, h4) {
+  font-family: var(--bay-font) !important;
+  letter-spacing: -0.035em !important;
+  text-shadow: none !important;
+}
+
+.bay-future h1 { font-weight: 600; }
+.bay-future h2 { font-weight: 600; }
+
+.bay-future :is([class*="text-[#39ff14]"], [class*="text-[#72c16a]"], [class*="text-[#90d587]"], [class*="text-green-500"]) {
+  color: var(--bay-accent) !important;
+  text-shadow: none !important;
+}
+
+.bay-future :is([class*="text-[#d7ffd0]"], [class*="text-[#bfd0bc]"], [class*="text-[#dce9d9]"], [class*="text-[#e5f0e2]"]) {
+  color: var(--bay-text) !important;
+}
+
+.bay-future :is([class*="text-[#7f9f78]"], [class*="text-[#8da389]"], [class*="text-[#9abc96]"], [class*="text-[#a8bda4]"]) {
+  color: var(--bay-muted) !important;
+}
+
+.bay-future :is([class*="border-[#39ff14]"], [class*="border-[#72c16a]"], [class*="border-[#1d7f12]"], [class*="border-[#426840]"], [class*="border-[#356f31]"]) {
+  border-color: var(--bay-border) !important;
+}
+
+.bay-future :is([class*="bg-[#020402]"], [class*="bg-[#001100]"], [class*="bg-[#071108]"], [class*="bg-[#050805]"], [class*="bg-[#0b170b]"], [class*="bg-[#071008]"]) {
+  background-color: var(--bay-glass) !important;
+}
+
+.bay-future :is(section, article, aside, form, div, details)[class*="border"][class*="bg-black"] {
+  border-color: var(--bay-border) !important;
+  border-radius: 1.35rem;
+  background: var(--bay-glass) !important;
+  box-shadow: inset 0 1px rgb(225 255 250 / 5%), 0 20px 55px rgb(0 0 0 / 18%) !important;
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+
+.bay-future :is(button, a)[class*="border"],
+.bay-future :is(input, select, textarea) {
+  border-radius: 0.85rem;
+}
+
+.bay-future :is(input, select, textarea) {
+  border-color: var(--bay-border) !important;
+  background-color: rgb(2 15 25 / 65%) !important;
+  color: var(--bay-text) !important;
+  font-family: var(--bay-font) !important;
+  text-shadow: none !important;
+}
+
+.bay-future :is(input, textarea)::placeholder {
+  color: var(--bay-muted) !important;
+  font-style: normal !important;
+}
+
+.bay-future :is(button, a)[class*="hover:bg-[#39ff14]"]:hover,
+.bay-future :is(button, a)[class*="hover:bg-[#72c16a]"]:hover {
+  border-color: rgb(0 255 204 / 42%) !important;
+  background: rgb(0 255 204 / 13%) !important;
+  color: var(--bay-mint) !important;
+}
+
+.bay-future :is(a, button, input, textarea, summary):focus-visible {
+  outline: 2px solid var(--bay-accent) !important;
+  outline-offset: 4px;
+}
+
+.bay-future :is([class*="theory-experience"], [class*="briefing-room-module"]) {
+  --soft-green: var(--bay-text);
+  --signal-green: var(--bay-accent);
+  --briefing-signal: var(--bay-accent);
+  --briefing-soft: var(--bay-text);
+  --briefing-muted: var(--bay-muted);
+}
+
+.bay-future :is([class*="__entryCard"], [class*="__gateHeader"], [class*="__optionsRail"], [class*="__panelSurface"], [class*="__accessCard"], [class*="__emptyState"], [class*="login-screen"][class*="__card"]) {
+  border: 1px solid var(--bay-border) !important;
+  border-radius: 1.6rem !important;
+  background: linear-gradient(145deg, rgb(53 91 103 / 15%), transparent 58%), var(--bay-glass) !important;
+  box-shadow: inset 0 1px rgb(225 255 250 / 6%), 0 24px 70px rgb(0 0 0 / 22%) !important;
+  color: var(--bay-text) !important;
+  backdrop-filter: blur(22px) saturate(1.2);
+}
+
+.bay-future [class*="agent-badge-welcome"] {
+  font-family: var(--bay-font);
+  letter-spacing: 0.015em;
+}
+
+.bay-future [class*="agent-badge-welcome"][class*="__terminalPanel"] {
+  border-color: var(--bay-border);
+  border-radius: 1.75rem;
+  background: var(--bay-glass);
+  box-shadow: inset 0 1px rgb(225 255 250 / 6%), 0 24px 70px rgb(0 0 0 / 22%);
+}
+
+.bay-future [class*="agent-badge-welcome"][class*="__transmission"] {
+  color: var(--bay-text);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.bay-future [class*="agent-badge-welcome"][class*="__destroyMessage"] {
+  animation: none;
+  color: var(--bay-mint);
+}
+
+.bay-future :is([class*="__breadcrumb"], [class*="__eyebrow"]) {
+  border-color: var(--bay-border) !important;
+  background: rgb(14 36 46 / 55%) !important;
+  color: var(--bay-muted) !important;
+  font-family: var(--bay-font) !important;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+  box-shadow: none !important;
+}
+
+.bay-future [class*="member-lookup"][class*="__welcomeForm"] {
+  border-color: var(--bay-border);
+  border-radius: 1rem;
+  background: rgb(9 25 37 / 72%);
+  box-shadow: inset 0 1px rgb(225 255 250 / 6%), 0 12px 30px rgb(0 0 0 / 14%);
+  backdrop-filter: blur(18px);
+}
+
+.bay-future [class*="member-lookup"][class*="__welcomeForm"] input {
+  min-height: 44px;
+  border-radius: 1rem 0 0 1rem;
+  background: transparent !important;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.bay-future [class*="member-lookup"][class*="__welcomeForm"] button {
+  border-color: var(--bay-border);
+  background: rgb(0 255 204 / 8%);
+  color: var(--bay-mint);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+  text-transform: none;
+}
+
+.bay-future [class*="member-lookup"][class*="__welcomeForm"] button:hover {
+  background: rgb(0 255 204 / 16%);
+  color: var(--bay-text);
+}
+
+.bay-future [class*="member-lookup"][class*="__welcomeStatus"] {
+  color: var(--bay-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.bay-future :is([class*="matrix-loading-screen"][class*="__matrixField"], [class*="matrix-loading-screen"][class*="__grid"], [class*="matrix-loading-screen"][class*="__scanlines"], [class*="matrix-loading-screen"][class*="__path"], [class*="login-screen"][class*="__noise"], [class*="agent-badge-welcome"][class*="__matrixField"], [class*="agent-badge-welcome"][class*="__scanlines"], [class*="agent-badge-welcome"][class*="__cursor"]) {
+  display: none !important;
+}
+
+.bay-future [class*="matrix-loading-screen"][class*="__screen"] {
+  background: radial-gradient(ellipse at center, rgb(0 255 204 / 7%), transparent 65%), #050c14;
+  color: var(--bay-text);
+  font-family: var(--bay-font);
+}
+
+.bay-future [class*="matrix-loading-screen"][class*="__destination"] {
+  color: var(--bay-text);
+  letter-spacing: 0.04em;
+}
+
+.bay-future [class*="matrix-loading-screen"][class*="__progress"] span {
+  background: var(--bay-accent);
+  box-shadow: 0 0 12px rgb(0 255 204 / 30%);
+}
+
+.bay-future footer {
+  --footer-accent: var(--bay-mint) !important;
+  --footer-text: var(--bay-muted) !important;
+  border: 0;
+  border-top: 1px solid var(--bay-border);
+  padding-block: 1.3rem;
+  background: rgb(3 13 23 / 62%);
+  color: var(--bay-muted);
+  font-family: var(--bay-font) !important;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  box-shadow: none;
+  backdrop-filter: blur(18px);
+}
+
+.bay-future .footer-how-to-link:hover {
+  animation: none;
+  transform: none;
+  color: var(--bay-accent);
+}
+
+.bay-future :is(.daily-food-headline-redacted, .daily-food-date-redacted, .theory-title-redacted, .theory-date-redacted)::after {
+  background: #07131e;
+  box-shadow: inset 0 0 0 1px var(--bay-border);
+}
+
+.bay-future .bay-glass {
+  border: 1px solid var(--bay-border);
+  border-radius: 1.65rem;
+  background: linear-gradient(145deg, rgb(80 144 153 / 10%), transparent 60%), var(--bay-glass);
+  box-shadow: inset 0 1px rgb(225 255 250 / 7%), 0 24px 70px rgb(0 0 0 / 22%);
+  backdrop-filter: blur(24px) saturate(1.2);
+}
+
+.bay-future .bay-page-heading {
+  color: var(--bay-text);
+  font-size: clamp(2.6rem, 6vw, 5.8rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 1.02;
+}
+
+.bay-future .bay-eyebrow {
+  color: var(--bay-accent);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bay-future *,
+  .bay-future *::before,
+  .bay-future *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,67 @@
+.preview {
+  min-width: 0;
+  margin-top: 36px;
+}
+
+.heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.heading p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--bay-muted, #9aafb9);
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.heading p > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bay-accent, #00ffcc);
+  box-shadow: 0 0 10px rgb(0 255 204 / 35%);
+}
+
+.heading h2 {
+  margin: 0;
+  color: var(--bay-text, #e7f4f7);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -.035em;
+}
+
+.heading > a {
+  flex-shrink: 0;
+  color: var(--bay-mint, #a9ffd7);
+  font-size: 11px;
+}
+
+.heading > a span {
+  margin-left: 8px;
+}
+
+.preview > article {
+  width: 100%;
+  min-height: 0;
+}
+
+.placeholder { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 24px; align-items: center; padding: 20px; border: 1px solid var(--bay-border, rgb(168 224 232 / 16%)); border-radius: 24px; background: var(--bay-glass, rgb(13 29 40 / 74%)); }
+.placeholderArt { display: grid; place-items: center; min-height: 120px; border: 1px solid rgb(0 255 204 / 14%); border-radius: 18px; background: radial-gradient(ellipse, rgb(0 255 204 / 12%), #06121d 70%); }
+.placeholderArt span { color: var(--bay-mint, #a9ffd7); font-size: 64px; font-weight: 300; text-shadow: 0 0 22px rgb(0 255 204 / 25%); }
+.placeholder p { margin: 0 0 10px; color: var(--bay-muted, #9aafb9); font-size: 12px; }
+.placeholder h3 { margin: 0 0 12px; font-size: 22px; font-weight: 500; color: var(--bay-text, #e7f4f7); }
+.placeholder a { display: inline-block; margin-top: 8px; color: var(--bay-mint, #a9ffd7); font-size: 12px; }
+@media (max-width: 600px) { .placeholder { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; padding: 16px; } .placeholderArt { min-height: 110px; } .placeholder h3 { font-size: 17px; } .placeholder p { font-size: 11px; } }
+
+@media (max-width: 380px) {
+  .heading { gap: 12px; }
+  .heading h2 { font-size: 23px; }
+  .heading > a { font-size: 10px; }
+}
