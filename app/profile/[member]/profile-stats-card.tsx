@@ -3,8 +3,12 @@
 import styles from "./profile.module.css";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import ActivityYearSwitch from "../../components/activity-year-switch";
+import { getActivityYear } from "../../../lib/activity-year";
 
 type ProfileStatsCardProps = {
+  year: number;
   initialPageVisits: number;
   lifetimePoints: number;
   lifetimeTokens: number;
@@ -20,6 +24,7 @@ function formatStatValue(value: number | string) {
 }
 
 export default function ProfileStatsCard({
+  year,
   initialPageVisits,
   lifetimePoints,
   lifetimeTokens,
@@ -29,12 +34,13 @@ export default function ProfileStatsCard({
   totalPostVisitCount,
   totalTicketCount,
 }: ProfileStatsCardProps) {
+  const router = useRouter();
   const [pageVisits, setPageVisits] = useState(initialPageVisits);
   const [displayLifetimePoints, setDisplayLifetimePoints] =
     useState(lifetimePoints);
   const stats = [
-    { label: "lifetime points", value: displayLifetimePoints },
-    { label: "lifetime tokens", value: lifetimeTokens },
+    { label: "year points", value: displayLifetimePoints },
+    { label: "year tokens earned", value: lifetimeTokens },
     { label: "profile page visits", value: pageVisits },
     { label: "total views on posts", value: totalPostVisitCount },
     { label: "favorite diamonds received ◆", value: totalFavoriteCount },
@@ -54,10 +60,10 @@ export default function ProfileStatsCard({
           member?: { lifetimePoints?: number };
           pageVisits?: number;
         }) => {
-          if (isMounted && typeof data.pageVisits === "number") {
+          if (isMounted && year === getActivityYear() && typeof data.pageVisits === "number") {
             setPageVisits(data.pageVisits);
           }
-          if (isMounted && typeof data.member?.lifetimePoints === "number") {
+          if (isMounted && year === getActivityYear() && typeof data.member?.lifetimePoints === "number") {
             setDisplayLifetimePoints(data.member.lifetimePoints);
           }
         },
@@ -67,7 +73,7 @@ export default function ProfileStatsCard({
     return () => {
       isMounted = false;
     };
-  }, [initialPageVisits, member]);
+  }, [initialPageVisits, member, year]);
 
   return (
     <details className={styles.disclosure}>
@@ -81,6 +87,8 @@ export default function ProfileStatsCard({
         </span>
       </summary>
       <div className={styles.disclosureBody}>
+        <ActivityYearSwitch year={year} onChange={(next) => router.push(`/profile/${member}?year=${next}`, { scroll: false })} />
+        <p className="my-3 text-xs text-[#9abc96]">Year selection also applies to the score card and posts below. Rank and collectibles stay across years.</p>
         <div className="overflow-hidden rounded-xl border border-[#365d36]">
           <div className="grid grid-cols-[1fr_auto] border-b border-[#365d36] bg-[#09150c] text-xs font-black uppercase tracking-[0.16em] text-[#9abc96]">
             <span className="border-r border-[#365d36] px-3 py-2">metric</span>

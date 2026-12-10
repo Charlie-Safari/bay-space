@@ -5,7 +5,7 @@ import BayRankBadge from "../../components/bay-rank-badge";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BayPost, getBayPosts } from "../../components/post-store";
-import { getArchive2026PostHref, isArchived2026Post } from "../../../lib/post-era";
+import { getArchivedPostHref, isArchivedBayPost } from "../../../lib/post-era";
 import CopyPostLinkButton from "../../components/copy-post-link-button";
 import BlackLightLink from "../../components/black-light-link";
 import FavoriteButton from "../../components/favorite-button";
@@ -45,14 +45,14 @@ export default function TopStoryPost({ postId = "" }: TopStoryPostProps) {
     function syncPosts() {
       getBayPosts().then((savedPosts) => {
         const linkedPost = savedPosts.find((post) => post.id === postId && !post.incognito && post.meta?.cryptiPost !== "true");
-        if (linkedPost && isArchived2026Post(linkedPost)) {
-          window.location.replace(getArchive2026PostHref(linkedPost.id));
+        if (linkedPost && isArchivedBayPost(linkedPost)) {
+          window.location.replace(getArchivedPostHref(linkedPost.id, linkedPost.createdAt));
           return;
         }
         setPosts(savedPosts.filter((post) =>
           !post.incognito && post.meta?.cryptiPost !== "true" &&
           (post.category === "daily-food" || post.category === "top-story") &&
-          !isArchived2026Post(post),
+          !isArchivedBayPost(post),
         ));
       });
     }

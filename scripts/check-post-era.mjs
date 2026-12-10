@@ -12,7 +12,7 @@ function load(filename, mocks = {}, globals = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS },
   }).outputText;
   vm.runInNewContext(code, {
-    exports, console, Date, Response, Request, URL,
+    exports, console, Date, Intl, Response, Request, URL,
     ...globals,
     require(name) {
       if (name in mocks) return mocks[name];
@@ -22,7 +22,9 @@ function load(filename, mocks = {}, globals = {}) {
   return exports;
 }
 
-const era = load("lib/post-era.ts");
+const pacific = load("lib/pacific-date.ts");
+const years = load("lib/activity-year.ts", { "./pacific-date": pacific });
+const era = load("lib/post-era.ts", { "./activity-year": years });
 const post = (id, createdAt, category = "daily-food", meta = {}) => ({
   id, createdAt, category, meta, title: id, body: "Preserved body", author: "12345",
   anonymous: false, dateKey: createdAt.slice(0, 10),

@@ -5,7 +5,7 @@ import BayRankBadge from "../components/bay-rank-badge";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { getArchive2026PostHref, isArchived2026Post } from "../../lib/post-era";
+import { getArchivedPostHref, isArchivedBayPost } from "../../lib/post-era";
 import CopyPostLinkButton from "../components/copy-post-link-button";
 import BlackLightLink from "../components/black-light-link";
 import FavoriteButton from "../components/favorite-button";
@@ -246,14 +246,14 @@ export default function DfHeadlineTerminal({
       getBayPostsByCategory("daily-food", unlockedReference ? "all" : "active").then((nextPosts) => {
         const reference = normalizeLookupText(unlockedReference);
         const archivedReference = reference ? nextPosts.find((post) =>
-          !post.incognito && isArchived2026Post(post) &&
+          !post.incognito && isArchivedBayPost(post) &&
           [String(post.meta?.dailyFoodCode ?? ""), post.shelfCode ?? ""].some((code) => normalizeLookupText(code) === reference),
         ) : undefined;
         if (archivedReference) {
-          window.location.replace(getArchive2026PostHref(archivedReference.id));
+          window.location.replace(getArchivedPostHref(archivedReference.id, archivedReference.createdAt));
           return;
         }
-        setPosts(nextPosts.filter((post) => !isArchived2026Post(post) || (Boolean(unlockedReference) && post.incognito)));
+        setPosts(nextPosts.filter((post) => !isArchivedBayPost(post) || (Boolean(unlockedReference) && post.incognito)));
         setHasSyncedPosts(true);
       });
     }

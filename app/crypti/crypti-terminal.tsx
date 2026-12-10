@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import ComingSoonButton from "../components/coming-soon-button";
 import {
   ChangeEvent,
   FormEvent,
@@ -107,8 +108,6 @@ type CryptiPostDraft = {
   whispers: string;
 };
 
-const lazyAssistantUrl =
-  "https://chatgpt.com/g/g-6a12c2df32c88191aa719319e0aa557d-crypti";
 const cryptiLazyEngineLabel = "+Crypti / auto route";
 
 const voteOptions: Array<{
@@ -2662,9 +2661,9 @@ export default function CryptiTerminal() {
               <button type="button" className={styles.action} onClick={openShareSecrets}>
                 Share Your Secrets <span aria-hidden="true">↗</span>
               </button>
-              <a className={styles.action} href={lazyAssistantUrl} target="_blank" rel="noopener noreferrer">
-                Find A Story <span aria-hidden="true">↗</span>
-              </a>
+              <ComingSoonButton className={styles.action} aria-label="Find A Story — coming soon">
+                Find A Story
+              </ComingSoonButton>
             </div>
           </section>
           <section className={styles.toolPanel} aria-labelledby="crypti-explorer-tools">

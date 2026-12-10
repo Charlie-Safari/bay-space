@@ -47,6 +47,9 @@ import {
 } from "../../lib/bay-space-tags";
 import { getPacificDateKey } from "../../lib/pacific-date";
 import MonthlyIcebergMap from "./monthly-iceberg-map";
+import IcebergReflections from "./iceberg-reflections";
+import { rememberConspiracyOpen } from "./iceberg-reading";
+import icebergStyles from "./monthly-iceberg-map.module.css";
 import { getMonthlyIcebergSignals } from "./monthly-iceberg-layout";
 import styles from "./theory-experience.module.css";
 
@@ -322,47 +325,6 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
   }, []);
 
   useEffect(() => {
-    if (!openPostId || readerId === undefined) {
-      return;
-    }
-
-    let isMounted = true;
-
-    const guestVisitKey = readerId === null ? claimGuestTheoryVisit(openPostId) : null;
-    recordArticleVisit(openPostId, { readerId, countGuestVisit: Boolean(guestVisitKey) })
-      .then((visit) => {
-        if (!visit && guestVisitKey) {
-          try {
-            window.localStorage.removeItem(guestVisitKey);
-          } catch {
-            // The next visit can still be counted when storage is unavailable.
-          }
-        }
-
-        if (!isMounted || !visit) return;
-
-        setReadVisit({ postId: openPostId, readBy: visit.readBy });
-        setPosts((currentPosts) =>
-          currentPosts.map((post) =>
-            post.id === openPostId
-              ? {
-                  ...post,
-                  meta: {
-                    ...(post.meta ?? {}),
-                    postVisits: String(visit.postVisits),
-                  },
-                }
-              : post,
-          ),
-        );
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [openPostId, readerId]);
-
-  useEffect(() => {
     if (!openPostId) {
       return;
     }
@@ -572,6 +534,47 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
     sortMode,
   ]);
 
+  const storyOpen = sortedPosts.some(({ id }) => id === openPostId);
+  useEffect(() => {
+    if (!storyOpen || readerId === undefined) return;
+    let isMounted = true;
+
+    // The full article is now rendered. A map title preview never reaches here.
+    rememberConspiracyOpen(openPostId, readerId);
+    const guestVisitKey = readerId === null ? claimGuestTheoryVisit(openPostId) : null;
+    recordArticleVisit(openPostId, { readerId, countGuestVisit: Boolean(guestVisitKey) })
+      .then((visit) => {
+        if (!visit && guestVisitKey) {
+          try {
+            window.localStorage.removeItem(guestVisitKey);
+          } catch {
+            // The next visit can still be counted when storage is unavailable.
+          }
+        }
+
+        if (!isMounted || !visit) return;
+
+        setReadVisit({ postId: openPostId, readBy: visit.readBy });
+        setPosts((currentPosts) =>
+          currentPosts.map((post) =>
+            post.id === openPostId
+              ? {
+                  ...post,
+                  meta: {
+                    ...(post.meta ?? {}),
+                    postVisits: String(visit.postVisits),
+                  },
+                }
+              : post,
+          ),
+        );
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [openPostId, readerId, storyOpen]);
+
   const monthlyAttentionTotals = useMemo(() => {
     return {
       conversations: monthlyPosts.filter(hasConversationBadge).length,
@@ -674,6 +677,13 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
           </button>
         ) : null}
       </header>
+
+      {isMainScreen ? (
+        <figure className={`${icebergStyles.crestHero} ${icebergStyles.depthHero}`}>
+          <IcebergReflections banner />
+          <figcaption>Below the surface</figcaption>
+        </figure>
+      ) : null}
 
       {isMainScreen ? (
         <section
@@ -869,6 +879,7 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
             </p>
           </div>
           <div className={`${styles.icebergStack} mt-3`}>
+            <IcebergReflections />
             <span className={styles.waterlineLabel} aria-hidden="true">WATERLINE / 00</span>
             <span className={styles.depthScale} aria-hidden="true" />
             {theoryIcebergCategories.map((category, index) => (

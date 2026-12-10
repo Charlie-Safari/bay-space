@@ -111,16 +111,26 @@ function FutureHomeBar() {
   return (
     <header className={styles.header}>
       <div className={styles.masthead}>
-        <Link href={briefingHref} aria-label="Bay Space — Briefing Room" aria-current={pathname.startsWith("/briefing-room") ? "page" : undefined} className={styles.brand} onClick={(event) => {
-          if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-          window.dispatchEvent(new Event("bay-space-minimize-posts"));
-          if (pathname.startsWith("/briefing-room")) {
-            event.preventDefault();
-            window.dispatchEvent(new Event("bay-space-return-to-briefing-room"));
-          }
-        }}>
-          <Image src="/brand/bay-space-logo.png" alt="Bay Space" width={1148} height={736} priority />
-        </Link>
+        <div className={styles.cryptiSlot} ref={unlockRef}>
+          {cryptiAccess ? (
+            <Link href="/crypti" className={`${styles.tab} ${styles.crypti} ${styles.cornerCrypti}`} aria-label="+Crypti">
+              <NavIcon name="crypti" /><span>+Crypti</span>
+            </Link>
+          ) : (
+            <button ref={lockButtonRef} type="button" className={`${styles.tab} ${styles.crypti} ${styles.cornerCrypti}`} aria-label="+Crypti — learn how to unlock" aria-haspopup="dialog" aria-expanded={showUnlock} onClick={() => { setShowLogin(false); setShowUnlock(open => !open); }}>
+              <NavIcon name="crypti" /><span>+Crypti <svg className={styles.lock} viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor"><rect x="3" y="5" width="6" height="5" rx="1" /><path d="M4 5V3a2 2 0 0 1 4 0v2" /></svg></span>
+            </button>
+          )}
+          {showUnlock && !cryptiAccess ? (
+            <div role="dialog" aria-label="Unlock +Crypti" className={styles.unlockBubble}>
+              <button type="button" aria-label="Close +Crypti message" className={styles.close} onClick={() => { setShowUnlock(false); lockButtonRef.current?.focus(); }}>×</button>
+              <span className={styles.bubbleEyebrow}>A little further out</span>
+              <h2>Unlock +Crypti</h2>
+              <p>Read posts, comment, and interact to level up and unlock this.</p>
+              <Link href={member ? `${briefingHref}&panel=rank` : "/join-the-circle"} onClick={() => setShowUnlock(false)}>{member ? "See your progress" : "Join the circle"}<span aria-hidden="true">↗</span></Link>
+            </div>
+          ) : null}
+        </div>
         <div className={styles.headerLinks}>
           <Link href="/library" aria-current={pathname.startsWith("/library") ? "page" : undefined}>Library</Link>
           <Link href={briefingHref} aria-current={pathname.startsWith("/briefing-room") ? "page" : undefined}>Briefing Room</Link>
@@ -142,25 +152,18 @@ function FutureHomeBar() {
         </div>
       </div>
       <nav aria-label="Main navigation" className={`${styles.navigation} bay-mobile-navigation`}>
-        <div className={`${styles.cryptiSlot} ${styles.slot}`} ref={unlockRef}>
-          {cryptiAccess ? (
-            <Link href="/crypti" className={`${styles.tab} ${styles.crypti}`} aria-label="+Crypti">
-              <NavIcon name="crypti" /><span>+Crypti</span>
-            </Link>
-          ) : (
-            <button ref={lockButtonRef} type="button" className={`${styles.tab} ${styles.crypti}`} aria-label="+Crypti — learn how to unlock" aria-haspopup="dialog" aria-expanded={showUnlock} onClick={() => setShowUnlock(open => !open)}>
-              <NavIcon name="crypti" /><span>+Crypti <svg className={styles.lock} viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor"><rect x="3" y="5" width="6" height="5" rx="1" /><path d="M4 5V3a2 2 0 0 1 4 0v2" /></svg></span>
-            </button>
-          )}
-          {showUnlock && !cryptiAccess ? (
-            <div role="dialog" aria-label="Unlock +Crypti" className={styles.unlockBubble}>
-              <button type="button" aria-label="Close +Crypti message" className={styles.close} onClick={() => { setShowUnlock(false); lockButtonRef.current?.focus(); }}>×</button>
-              <span className={styles.bubbleEyebrow}>A little further out</span>
-              <h2>Unlock +Crypti</h2>
-              <p>Read posts, comment, and interact to level up and unlock this.</p>
-              <Link href={member ? `${briefingHref}&panel=rank` : "/join-the-circle"} onClick={() => setShowUnlock(false)}>{member ? "See your progress" : "Join the circle"}<span aria-hidden="true">↗</span></Link>
-            </div>
-          ) : null}
+        <div className={styles.slot}>
+          <Link href={briefingHref} aria-label="Bay Space — Briefing Room" aria-current={pathname.startsWith("/briefing-room") ? "page" : undefined} className={`${styles.tab} ${styles.baySpaceTab}`} onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+            window.dispatchEvent(new Event("bay-space-minimize-posts"));
+            if (pathname.startsWith("/briefing-room")) {
+              event.preventDefault();
+              window.dispatchEvent(new Event("bay-space-return-to-briefing-room"));
+            }
+          }}>
+            <span className={styles.brand} aria-hidden="true"><Image src="/brand/bay-space-logo.png" alt="" width={1148} height={736} priority /></span>
+            <span>Bay Space</span>
+          </Link>
         </div>
         {tabs.map(tab => (
           <div className={styles.slot} key={tab.href}>

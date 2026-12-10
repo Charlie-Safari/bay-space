@@ -2,7 +2,7 @@ import type { BayPollStats } from "../../../lib/bay-space-polls";
 import type { QuizStats } from "../../../lib/bay-space-quizzes";
 import styles from "./profile.module.css";
 
-export default function ProfilePollScoreCard({ stats, quizStats }: { stats: BayPollStats; quizStats: QuizStats | null }) {
+export default function ProfilePollScoreCard({ stats, quizStats, year }: { stats: BayPollStats; quizStats: QuizStats | null; year: number }) {
   const rows = [
     ["Polls voted", stats.voted],
     ["Outcomes won", stats.won],
@@ -19,7 +19,7 @@ export default function ProfilePollScoreCard({ stats, quizStats }: { stats: BayP
   return (
     <details className={`${styles.disclosure} mt-6`}>
       <summary className={styles.summary}>
-        <span>Score Card</span>
+        <span>Score Card · {String(year).slice(-2)}&apos;</span>
         <span aria-hidden="true" className={styles.chevron}>▾</span>
       </summary>
       <div className={styles.disclosureBody}>

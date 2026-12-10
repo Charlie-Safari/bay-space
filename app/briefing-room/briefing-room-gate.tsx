@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { isArchived2026Post } from "../../lib/post-era";
+import { isArchivedBayPost } from "../../lib/post-era";
 import CirclesPanel from "./circles-panel";
 import InboxPanel from "./inbox-panel";
 import StatsPanel from "./stats-panel";
@@ -4521,6 +4521,7 @@ export default function BriefingRoomGate({
                 </div>
               ) : lazyMode === "format" ? (
                 <ThiagoFormatter
+                  canAuthorWeeklyQuiz={hasImpossibleBadge}
                   routes={availableBankCategories}
                   input={lazyBankInput}
                   onInput={setLazyBankInput}
@@ -4542,7 +4543,7 @@ export default function BriefingRoomGate({
                     cryptiRank: getCryptiRankLabel(savedMember.cryptiRank),
                     promotion: promotionProgress,
                   } : null}
-                  posts={allPosts.filter((post) => post.meta?.cryptiPost !== "true" && !isArchived2026Post(post))}
+                  posts={allPosts.filter((post) => post.meta?.cryptiPost !== "true" && !isArchivedBayPost(post))}
                   getSources={(post) => [
                     ...getPostSources(post),
                     ...(Array.isArray(post.meta?.tagSources) ? post.meta.tagSources : []),

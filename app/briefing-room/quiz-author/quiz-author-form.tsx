@@ -178,6 +178,9 @@ export default function QuizAuthorForm({ memberNumber }: { memberNumber: number 
     <header><p className={styles.eyebrow}>Shared Impossible badge editor</p><h2>QUIZ AUTHOR FORM</h2>
       <p>Submit a question to add it to the shared draft. You can read other authors’ questions and edit or delete your own. The quiz posts Sunday at 11:59 PM Pacific.</p>
       {draft ? <p>Upcoming quiz week: {draft.weekStart} · {draft.questions.length} of 36 questions submitted</p> : null}
+      {draft ? <details><summary>Source article IDs for Thiago / Paste &amp; Go</summary>
+        {draft.sources.length ? draft.sources.map(source => <label key={source.id} className="mt-3 block">{source.title}<input aria-label={`Article UUID: ${source.title}`} readOnly value={source.id} onFocus={event => event.target.select()} className="mt-1 block w-full" /></label>) : <p>No eligible articles this week. Publish a real Current Events article first.</p>}
+      </details> : null}
     </header>
     {error && !hasOpenEditor ? <div role="alert" className={styles.notice}>{error} {!draft ? <button type="button" onClick={() => {
       setError("");

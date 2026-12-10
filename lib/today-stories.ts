@@ -2,7 +2,7 @@ import type { BayPost } from "./bay-space-types";
 import { dailyFoodCategories } from "./daily-food-categories";
 import { doesTheoryCategoryMatch, theoryIcebergCategories } from "./theory-categories";
 import { getPositiveInteger, isCryptiPost } from "./bay-space-scoring";
-import { isArchived2026Post } from "./post-era";
+import { isArchivedBayPost } from "./post-era";
 
 export const todayTimeZone = "America/Los_Angeles";
 export type TodayCategory = {
@@ -41,7 +41,7 @@ export function getNextTodayMidnight(now: Date) {
 }
 export function isTodayPost(post: BayPost, now: Date) {
   const timestamp = Date.parse(post.createdAt);
-  return !post.incognito && !isCryptiPost(post) && !isArchived2026Post(post) && post.category !== "library-submission" &&
+  return !post.incognito && !isCryptiPost(post) && !isArchivedBayPost(post, now) && post.category !== "library-submission" &&
     Number.isFinite(timestamp) && timestamp <= now.getTime() && getTodayDateKey(post.createdAt) === getTodayDateKey(now);
 }
 export function getTodayInteractionCount(post: BayPost, favoriteCounts: Record<string, number> = {}) {

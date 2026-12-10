@@ -1,0 +1,44 @@
+Annual activity activation — database step
+
+STATUS: Applied successfully to Bay-Space production on December 10, 2026,
+through the signed-in Safari session. Verified one active cron job named
+bay-space-annual-activity, schedule * * * * *, plus the archive table and
+ensure_member_activity_year(integer) function. Do not rerun the migration.
+The steps below document the completed setup. Application changes still need
+the normal commit/deployment workflow.
+
+The account grant for #33363 is already live. This migration is separate: it
+creates the private annual wallet archives and automatic January reset.
+Code changes still need the normal deployment process.
+
+1. Open the Bay Space project in Supabase, then SQL Editor → New query.
+2. Open supabase/migrations/202612100001_annual_activity.sql in VS Code.
+3. Copy the ENTIRE file, including begin; and commit;, into the empty editor.
+4. Click Run once. Wait for the success result. If it reports an error, retain
+   that error and do not proceed as though the reset is active.
+5. Clear the editor and run this read-only check:
+
+select jobname, schedule from cron.job
+where jobname = 'bay-space-annual-activity';
+
+Expected: one job with schedule * * * * *. The function checks Pacific year,
+so this is a cheap no-op during the year. It does not reset balances today.
+
+6. Clear the editor and run:
+
+select to_regclass('public.member_year_archives') as archive_table,
+       to_regprocedure('public.ensure_member_activity_year(integer)') as guard;
+
+Both fields should show the named objects, not null. Keep the database change
+and the application code deployed before January 1, 2027 Pacific time.
+
+The service also guards authenticated account access before awarding/spending
+and uses a member-update trigger for background awards. Ranks, roles, badge
+keys, stamps, cards, titles, real records, and Crypti history are retained.
+There is one shared spendable wallet; its points/coins/tokens reset annually.
+Post tables use publication year; archived post engagement remains live.
+
+Validation performed locally using an isolated PostgreSQL engine: Pacific
+midnight, stored snapshots, subsequent-year rollover, idempotency, preserved
+rank/collectibles/Crypti counters, background reward deltas, and denied access
+for unauthenticated database roles. These tests do not apply the live migration.

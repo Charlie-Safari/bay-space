@@ -73,7 +73,8 @@ await db.query("update weekly_quizzes set week_start=week_start - 7 where id=$1"
 await assert.rejects(submit(91003,answers),/closed/);
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/202611060001_weekly_quiz.sql', import.meta.url),'utf8'));
 console.log('PASS: migration and rerun, authorship, validation, reward + promotion, duplicate/concurrent retries, stale-balance retry, zero score, anonymous restrictions, weekly close.');
-const quizHelpers = loadTs('../lib/bay-space-quizzes.ts', {'./supabase/server': {}, './bay-space-quiz-format': format});
+const annual = loadTs('../lib/activity-year.ts', {'./pacific-date': loadTs('../lib/pacific-date.ts')});
+const quizHelpers = loadTs('../lib/bay-space-quizzes.ts', {'./supabase/server': {}, './bay-space-quiz-format': format, './activity-year': annual});
 assert.equal(quizHelpers.gradeQuiz(questions, Array(36).fill(1)), 36);
 assert.equal(quizHelpers.gradeQuiz(questions, Array(36).fill(0)), 0);
 assert.equal(quizHelpers.gradeQuiz(questions, [...Array(12).fill(1),...Array(24).fill(0)]) * 50, 600);

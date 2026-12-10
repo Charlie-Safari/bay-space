@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import ActivityYearSwitch from "../components/activity-year-switch";
+import { getActivityYear } from "../../lib/activity-year";
 import type {
   BayMemberStats,
   BayStatsMiscRow,
@@ -167,6 +169,7 @@ function MiscStatsTable({ rows }: { rows: BayStatsMiscRow[] }) {
 }
 
 export default function StatsPanel({ member }: StatsPanelProps) {
+  const [year, setYear] = useState(getActivityYear);
   const [stats, setStats] = useState<BayMemberStats | null>(null);
   const [statusMessage, setStatusMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -175,21 +178,25 @@ export default function StatsPanel({ member }: StatsPanelProps) {
     setIsLoading(true);
     setStatusMessage("");
 
-    const response = await fetch("/api/stats", { cache: "no-store" });
-    const data = (await response.json()) as {
-      message?: string;
-      stats?: BayMemberStats;
-    };
+    try {
+      const response = await fetch(`/api/stats?year=${year}`, { cache: "no-store" });
+      const data = (await response.json()) as {
+        message?: string;
+        stats?: BayMemberStats;
+      };
 
-    setIsLoading(false);
+      if (!response.ok || !data.stats) {
+        setStatusMessage(data.message ?? "stats unavailable");
+        return;
+      }
 
-    if (!response.ok || !data.stats) {
-      setStatusMessage(data.message ?? "stats unavailable");
-      return;
+      setStats(data.stats);
+    } catch {
+      setStatusMessage("Stats are temporarily unavailable. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
-
-    setStats(data.stats);
-  }, []);
+  }, [year]);
 
   useEffect(() => {
     const syncTimer = window.setTimeout(syncStats, 0);
@@ -232,6 +239,7 @@ export default function StatsPanel({ member }: StatsPanelProps) {
             {member.name} / {member.member}
           </p>
         </div>
+        <ActivityYearSwitch year={year} onChange={(value) => { setStats(null); setYear(value); }} disabled={isLoading} />
         <button
           type="button"
           onClick={syncStats}
@@ -241,6 +249,7 @@ export default function StatsPanel({ member }: StatsPanelProps) {
           {isLoading ? "loading" : "refresh"}
         </button>
       </div>
+      <p className="mt-3 text-xs text-[#9abc96]">Bay Space posts and participation are grouped by the post’s Pacific publication year. Ranks and collectibles stay. Annual points and spendable balances restart each January. +Crypti history stays all time.</p>
 
       {statusMessage ? (
         <p className="mt-4 border border-[#ffcc00] px-3 py-2 text-xs font-black uppercase tracking-[0.14em] text-[#ffcc00]">

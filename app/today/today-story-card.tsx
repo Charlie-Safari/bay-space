@@ -13,6 +13,7 @@ type TodayStoryCardProps = {
   category: TodayCategory;
   interactions: number;
   featured?: boolean;
+  selection?: "today" | "week";
 };
 
 function getStoryImage(post: BayPost) {
@@ -66,11 +67,11 @@ function CategoryArtwork({ category }: { category: TodayCategory }) {
   );
 }
 
-export default function TodayStoryCard({ post, category, interactions, featured = false }: TodayStoryCardProps) {
+export default function TodayStoryCard({ post, category, interactions, featured = false, selection }: TodayStoryCardProps) {
   const imageSource = post ? getStoryImage(post) : "";
   const [failedSource, setFailedSource] = useState("");
   const tags = post ? getPostTopicTags(post).slice(0, 3) : [];
-  const interactionCount = Number.isFinite(interactions) ? Math.max(0, Math.floor(interactions)) : 0;
+  const interactionCount = Number.isFinite(interactions) ? Math.max(0, interactions) : 0;
 
   return (
     <Link
@@ -94,11 +95,11 @@ export default function TodayStoryCard({ post, category, interactions, featured 
         {featured ? <span className={styles.featureBadge}>Featured today</span> : null}
       </div>
       <div className={styles.body}>
-        <p className={styles.category}><span>{category.channel}</span><span aria-hidden="true">/</span>{category.label}</p>
+        <p className={styles.category}><span>{category.channel}</span>{category.label !== category.channel ? <><span aria-hidden="true">/</span>{category.label}</> : null}</p>
         <h3>{post?.title ?? "(STAY TUNED)"}</h3>
         {tags.length ? <ul className={styles.tags} aria-label="Story topics">{tags.map((tag, index) => <li key={`${tag}-${index}`}>{tag}</li>)}</ul> : null}
         <div className={styles.footer}>
-          <span className={styles.interactions}>{post ? `${interactionCount.toLocaleString("en-US")} ${interactionCount === 1 ? "interaction" : "interactions"}` : "Awaiting today’s story"}</span>
+          <span className={styles.interactions}>{post ? `${interactionCount.toLocaleString("en-US")} ${selection ? "points" : interactionCount === 1 ? "interaction" : "interactions"}${selection === "week" ? " · This week’s leader" : ""}` : "Awaiting a story"}</span>
           {featured ? <span className={styles.readStory}>{post ? "Read story" : "Explore category"} <span aria-hidden="true">↗</span></span> : null}
         </div>
       </div>

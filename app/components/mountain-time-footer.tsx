@@ -212,7 +212,7 @@ export default function MountainTimeFooter() {
             </button>
             {showVersion ? (
               <span aria-live="polite">
-                1.35
+                2.0
               </span>
             ) : null}
             {hasMoneyPrinterIActive ? (

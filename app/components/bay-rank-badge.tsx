@@ -1,4 +1,4 @@
-import { getBayRankLevel } from "../../lib/bay-space-ranks";
+import { getBayRankLevel, getBayRankLabel } from "../../lib/bay-space-ranks";
 
 export default function BayRankBadge({
   rank,
@@ -11,7 +11,7 @@ export default function BayRankBadge({
   const upgraded = level >= getBayRankLevel("poster-iii");
   if (!upgraded && (comment || level < getBayRankLevel("poster-ii"))) return null;
 
-  const label = upgraded ? "Poster III badge" : "Poster II badge";
+  const label = `${getBayRankLabel(rank ?? "reader")} author badge`;
   return (
     <span
       role="img"

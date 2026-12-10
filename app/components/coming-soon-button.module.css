@@ -1,0 +1,7 @@
+.anchor { position: relative; display: inline-flex; max-width: 100%; }
+.bubble[data-below] { top: calc(100% + 10px); bottom: auto; border-radius: 4px 16px 16px 16px; }
+.bubble[data-right] { right: 0; left: auto; }
+.bubble { position: absolute; z-index: 60; bottom: calc(100% + 10px); left: 0; width: max-content; max-width: min(220px, calc(100vw - 32px)); padding: 12px 18px; border: 1px solid rgb(169 255 215 / 30%); border-radius: 16px 16px 16px 4px; background: linear-gradient(135deg, #173c42, #0b1b2c); color: #dcfff0; box-shadow: 0 12px 32px rgb(0 0 0 / 30%); font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.4; letter-spacing: normal; text-transform: none; pointer-events: none; animation: message 2s ease both; }
+@keyframes message { 0% { opacity: 0; transform: translateY(4px); } 8%, 90% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .bubble { animation: fade 2s linear both; } }
+@keyframes fade { 0%, 100% { opacity: 0; } 8%, 90% { opacity: 1; } }

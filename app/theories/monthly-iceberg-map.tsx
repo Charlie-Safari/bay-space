@@ -2,6 +2,9 @@
 
 import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { monthlyIcebergCategoryBands, type MonthlyIcebergSignal } from "./monthly-iceberg-layout";
+import { hasOpenedConspiracyStory } from "./iceberg-reading";
+import IcebergReflections from "./iceberg-reflections";
+import IcebergStoryPreview from "./iceberg-story-preview";
 import styles from "./monthly-iceberg-map.module.css";
 
 export default function MonthlyIcebergMap({
@@ -16,8 +19,10 @@ export default function MonthlyIcebergMap({
   variant?: "depths" | "crest";
 }) {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [etchedStory, setEtchedStory] = useState<MonthlyIcebergSignal | null>(null);
   const [showCategories, setShowCategories] = useState(false);
   const [readIds, setReadIds] = useState<Set<string>>();
+  const [locallyOpenedIds, setLocallyOpenedIds] = useState<Set<string>>();
   const [historyUnavailable, setHistoryUnavailable] = useState(false);
   const mapRef = useRef<HTMLDivElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -31,6 +36,14 @@ export default function MonthlyIcebergMap({
   }
 
   useEffect(() => cancelHover, []);
+
+  useEffect(() => {
+    if (isCrest || readerId === undefined) return;
+    const frame = window.requestAnimationFrame(() => {
+      setLocallyOpenedIds(new Set(signals.filter(({ id }) => hasOpenedConspiracyStory(id, readerId)).map(({ id }) => id)));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isCrest, readerId, signals]);
 
   useEffect(() => {
     if (!readerId) return;
@@ -75,7 +88,12 @@ export default function MonthlyIcebergMap({
         <p>{signalCount} {signalCount === 1 ? "story signal" : "story signals"}</p>
         {signalCount > 0 ? <p>{historyUnavailable ? "Read status unavailable. Choose a light to preview its story." : "Choose a light to preview its story."}</p> : null}
       </div>
-      <div ref={mapRef} className={isCrest ? `${styles.iceberg} ${styles.crestArt} ${styles.crestMap}` : styles.iceberg}>
+      <div
+        ref={mapRef}
+        className={isCrest ? `${styles.iceberg} ${styles.crestArt} ${styles.crestMap}` : `${styles.iceberg} ${styles.depths}`}
+        data-etching={etchedStory !== null || undefined}
+      >
+        {!isCrest ? <IcebergReflections /> : null}
         {!isCrest && showCategories ? (
           <ol id={categoryOverlayId} aria-label="Iceberg categories by depth" className={styles.categoryOverlay}>
             {monthlyIcebergCategoryBands.map(({ label, x, y, width }) => (
@@ -86,8 +104,9 @@ export default function MonthlyIcebergMap({
           </ol>
         ) : null}
         {signals.map((signal) => {
-          const read = readIds?.has(signal.id);
-          const signalState = read ? "read" : read === false || readerId === null ? "unread" : undefined;
+          const read = readIds?.has(signal.id) || locallyOpenedIds?.has(signal.id);
+          const knowsReadState = readIds !== undefined || readerId === null;
+          const signalState = read ? "read" : knowsReadState ? "unread" : undefined;
 
           return (
             <Fragment key={signal.id}>
@@ -97,6 +116,7 @@ export default function MonthlyIcebergMap({
                 aria-description={signalState === "read" ? "Read" : signalState === "unread" ? "Unread" : undefined}
                 aria-expanded={activeId === signal.id}
                 aria-controls={activeId === signal.id ? previewId : undefined}
+                aria-haspopup={isCrest ? undefined : "dialog"}
                 data-story-preview
                 data-signal-state={signalState}
                 className={styles.marker}
@@ -105,17 +125,17 @@ export default function MonthlyIcebergMap({
                   top: `${signal.y}%`,
                   animationDelay: `-${(signal.x + signal.y) % 6}s`,
                 }}
-                onPointerEnter={(event) => {
+                onPointerEnter={isCrest ? (event) => {
                   if (event.pointerType === "mouse" && event.buttons === 0) {
                     cancelHover();
                     hoverTimer.current = setTimeout(() => {
                       setActiveId((currentId) => currentId ?? signal.id);
                     }, 120);
                   }
-                }}
-                onPointerLeave={cancelHover}
-                onFocus={() => setActiveId(signal.id)}
-                onClick={() => setActiveId(signal.id)}
+                } : undefined}
+                onPointerLeave={isCrest ? cancelHover : undefined}
+                onFocus={isCrest ? () => setActiveId(signal.id) : undefined}
+                onClick={() => isCrest ? setActiveId(signal.id) : setEtchedStory(signal)}
               >
                 <span className={styles.light} aria-hidden="true" />
               </button>
@@ -155,7 +175,7 @@ export default function MonthlyIcebergMap({
               <ul>
                 {signals.map((signal) => (
                   <li key={signal.id}>
-                    <button type="button" onClick={() => onOpenStory(signal.id)}>
+                    <button type="button" aria-haspopup={isCrest ? undefined : "dialog"} onClick={() => isCrest ? onOpenStory(signal.id) : setEtchedStory(signal)}>
                       <span>{signal.category}</span>
                       {signal.title}
                     </button>
@@ -178,6 +198,16 @@ export default function MonthlyIcebergMap({
             </button>
           ) : null}
         </footer>
+      ) : null}
+      {etchedStory ? (
+        <IcebergStoryPreview
+          story={etchedStory}
+          onDismiss={() => setEtchedStory(null)}
+          onContinue={(id) => {
+            setEtchedStory(null);
+            onOpenStory(id);
+          }}
+        />
       ) : null}
     </section>
   );

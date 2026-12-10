@@ -1,4 +1,7 @@
 import { isAdmin } from "./bay-space-roles";
+import { getActivityYear, getYearDateFilter } from "./activity-year";
+import { getTodayDateKey } from "./today-stories";
+import { getFeaturedWeekStart } from "./today-featured";
 import type { BayMember } from "./bay-space-types";
 import { supabaseRequest } from "./supabase/server";
 
@@ -25,6 +28,8 @@ export type BayPoll = {
   createdAt: string;
   winningOptionId: string | null;
   totalVotes: number;
+  todayVotes: number;
+  weekVotes: number;
   viewerOptionId: string | null;
   viewerWagerCurrency: BayPollWagerCurrency;
   viewerWagerAmount: number;
@@ -188,6 +193,8 @@ export async function listPolls(viewer?: BayMember | null) {
       createdAt: poll.created_at,
       winningOptionId: poll.winning_option_id,
       totalVotes,
+      todayVotes: pollVotes.filter(vote => getTodayDateKey(vote.created_at) === getTodayDateKey(new Date(now))).length,
+      weekVotes: pollVotes.filter(vote => getTodayDateKey(vote.created_at) >= getFeaturedWeekStart(new Date(now))).length,
       viewerOptionId: viewerVote?.option_id ?? null,
       viewerWagerCurrency: viewerVote?.wager_currency ?? "none",
       viewerWagerAmount: viewerVote?.wager_amount ?? 0,
@@ -262,7 +269,7 @@ export async function votePoll(
   });
 }
 
-export async function getPollStats(memberNumber: string): Promise<BayPollStats> {
+export async function getPollStats(memberNumber: string, year = getActivityYear()): Promise<BayPollStats> {
   await settleExpiredPolls();
   const member = await getPollMember(memberNumber);
 
@@ -286,11 +293,12 @@ export async function getPollStats(memberNumber: string): Promise<BayPollStats> 
       query: {
         member_id: `eq.${member.id}`,
         order: "settled_at.desc.nullslast,created_at.desc",
+        and: getYearDateFilter(year),
         select: "*",
       },
     }),
     supabaseRequest<Array<{ id: string }>>("polls", {
-      query: { author_member_id: `eq.${member.id}`, select: "id" },
+      query: { author_member_id: `eq.${member.id}`, and: getYearDateFilter(year), select: "id" },
     }),
   ]);
   const finished = votes.filter((vote) => vote.outcome !== "pending");

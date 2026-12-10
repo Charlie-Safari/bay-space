@@ -72,3 +72,9 @@ assert.equal(parse(JSON.stringify({...question,type:'quiz-question'})).kind,'qui
 assert.equal(parse(JSON.stringify(question)).question.correctIndex,1);
 assert.throws(() => parse(JSON.stringify({...quiz,questions:quiz.questions.slice(1)})),/36/);
 console.log('PASS: explicit article routes, source pairing, long body preservation, legacy fallback, Poll and Quiz validation.');
+
+const one = { type: "quiz-question", question: "Source theme?", options: ["A", "B"], correctIndex: 1, explanation: "Source supports B.", postId: "12345678-1234-1234-1234-123456789abc" };
+assert.equal(parse(formatThiagoDraft(JSON.stringify(one), "quiz-question")).kind, "quiz-question");
+assert.throws(() => formatThiagoDraft(JSON.stringify(one), "quiz"), /36 questions/);
+assert.throws(() => formatThiagoDraft(JSON.stringify({ ...one, correctIndex: 2 }), "quiz-question"), /correct answer/);
+console.log("PASS: explicit weekly format modes, answer-index validation, no invented source IDs.");

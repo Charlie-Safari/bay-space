@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { BayPost } from "../../lib/bay-space-types";
-import { formatThiagoDraft, type ThiagoArticleRoute } from "../../lib/thiago-format";
+import { formatThiagoDraft, type ThiagoArticleRoute, type ThiagoFormatRoute } from "../../lib/thiago-format";
 import { answerThiagoHelp, type ThiagoMemberStats } from "../../lib/thiago-help";
 import { isKnowSomethingPost } from "../../lib/theory-categories";
 import styles from "./briefing-room.module.css";
@@ -203,14 +203,15 @@ export function ThiagoArticleTools({
 }
 
 export function ThiagoFormatter({
-  routes, input, onInput, onUse,
+  routes, input, onInput, onUse, canAuthorWeeklyQuiz = false,
 }: {
+  canAuthorWeeklyQuiz?: boolean;
   routes: ThiagoArticleRoute[];
   input: string;
   onInput: (input: string) => void;
   onUse: (formatted: string) => void;
 }) {
-  const [route, setRoute] = useState<ThiagoArticleRoute>(routes[0] ?? "theory");
+  const [route, setRoute] = useState<ThiagoFormatRoute>(routes[0] ?? "theory");
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
 
@@ -226,14 +227,16 @@ export function ThiagoFormatter({
       }
     }}>
       <p className="text-sm text-[#9abc96]">Paste a draft or start with a headline on the first line. For Current Events, follow it with three short claims and one URL directly under each. For Conspiracy, paste the body below the headline.</p>
-      {routes.length ? (
+      {canAuthorWeeklyQuiz ? <p className="text-sm text-[#9abc96]">Weekly authorship: choose One quiz question to fill the next shared slot, or Complete weekly quiz for a 36-question import. Use a real article UUID from the <Link href="/briefing-room/quiz-author" className="underline">Quiz Author Form’s source list</Link>. Format validates the fields; Paste &amp; Go verifies source eligibility when saving.</p> : null}
+      {routes.length || canAuthorWeeklyQuiz ? (
         <label className="grid gap-1 text-sm">
-          Route for raw notes
+          Draft format
           <select className={fieldClass} value={route} onChange={(event) => {
-            setRoute(event.target.value as ThiagoArticleRoute);
+            setRoute(event.target.value as ThiagoFormatRoute);
             setResult("");
           }}>
             {routes.map((category) => <option key={category} value={category}>{category === "theory" ? "Conspiracy" : "Current Events"}</option>)}
+            {canAuthorWeeklyQuiz ? <><option value="quiz-question">One quiz question · JSON</option><option value="quiz">Complete weekly quiz · JSON</option></> : null}
           </select>
         </label>
       ) : null}

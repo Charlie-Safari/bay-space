@@ -61,7 +61,7 @@ export function parseThiagoV3(input: string): ThiagoIntake | null {
     if (value.type === "quiz-question" || ("question" in value && "correctIndex" in value && "postId" in value)) {
       return { kind: "quiz-question", question: validateQuizQuestion(value) };
     }
-    fail("JSON route missing. Use type: poll, or a complete weekly quiz draft.");
+    fail("JSON route missing. Use type: poll, quiz-question, or quiz.");
   }
 
   const route = lineValue(text, "Route").toLowerCase();

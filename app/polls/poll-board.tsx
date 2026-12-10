@@ -1,6 +1,8 @@
 "use client";
 
 import { requestGuestVoteLogin } from "../components/guest-vote-prompt";
+import ActivityYearSwitch from "../components/activity-year-switch";
+import { getActivityYear, getRecordYear } from "../../lib/activity-year";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type {
   BayPoll,
@@ -306,6 +308,7 @@ export function PollCard({ poll, data, now, refresh }: { poll: BayPoll; data: Po
 }
 
 export default function PollBoard({ initialCreate = false }: { initialCreate?: boolean }) {
+  const [year, setYear] = useState(getActivityYear);
   const [data, setData] = useState<PollResponse>(emptyResponse);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -341,13 +344,14 @@ export default function PollBoard({ initialCreate = false }: { initialCreate?: b
 
   const filteredPolls = useMemo(() => {
     return data.polls.filter((poll) => {
+      if (getRecordYear(poll.createdAt) !== year) return false;
       if (filter === "open") return poll.status === "open" || poll.status === "staging";
       if (filter === "closing") return poll.status === "open" && new Date(poll.closesAt).getTime() - now <= 86_400_000;
       if (filter === "results") return poll.status === "settled" || poll.status === "cancelled";
       if (filter === "mine") return poll.authorMember === data.viewer?.member;
       return true;
     });
-  }, [data.polls, data.viewer?.member, filter, now]);
+  }, [data.polls, data.viewer?.member, filter, now, year]);
 
   return (
     <div>
@@ -355,6 +359,7 @@ export default function PollBoard({ initialCreate = false }: { initialCreate?: b
         <div>
           <p className="text-xs font-black uppercase tracking-[0.32em] text-[#9abc96]">Bay Space / Community polls</p>
           <h1 className="mt-4 text-5xl font-black uppercase tracking-[0.12em] text-[#72c16a] [text-shadow:0_0_24px_rgba(114,193,106,0.35)] sm:text-7xl">Polls</h1>
+          <div className="mt-4"><ActivityYearSwitch year={year} onChange={setYear} /></div>
         </div>
       </div>
 

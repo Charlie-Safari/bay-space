@@ -1,0 +1,129 @@
+To: TheClockworkOracle (#33363)
+Subject: Your Bay Space author setup and exact Thiago / Paste & Go instructions
+
+Welcome, TheClockworkOracle.
+
+Your account is ready for Current Events publishing, poll authorship, and shared weekly quiz authorship. Your public profile displays the Oracle rank and earned-tier author presentation. Your IMPOSSIBLE badge unlocks the poll and quiz writing tools. You also have full administrative access; that permission is separate from your public rank and author identity.
+
+Your starting wallet was provisioned by the site owner: 800,000 year points, 100,000 available points, 500 Bayo Coins, and 50 spendable Bayo Tokens. These are setup balances, not a claim that you authored content or completed activities. No posts, polls, quiz questions, attempts, votes, or followers were manufactured for you.
+
+The balance benchmark uses the existing exchange rates: 100 available points per coin and five coins per token. The +Crypti and promotion gates leading to Oracle total 1,250 tokens, equivalent to 625,000 points. Another 50 wallet tokens equal 25,000 points, 500 wallet coins equal 50,000 points, and 100,000 points remain available: 800,000 points altogether. The one-time 50-token graduation milestone covers the 50-token graduation purchase. IMPOSSIBLE is separately authorized; it does not require pretending that you earned a trillion ordinary points. Historical token totals include the benchmark purchases; they are not additional spendable tokens.
+
+START HERE
+
+1. Sign in as your existing #33363 account. Reload once if a page still shows your earlier rank. You do not need a new account or a different public name.
+2. Open the Briefing Room using the small Bay Space logo, then open Black Light / Thiago.
+3. Use Format to validate draft structure, then Use in Paste & Go to move the result into intake. Formatting alone does not publish anything.
+4. Article and poll intake opens a preview. Read it before confirming publication.
+5. A single quiz-question is different: Paste & Go saves it directly into the next available shared quiz slot. Check the wording and answer key before submitting.
+6. Find Article / Find Conspiracy / Find A Story are currently Coming Soon controls. They do not open an external research assistant. Bring your researched draft and verified sources into the working internal tools yourself.
+
+CURRENT EVENTS: EXACT TEXT FORMAT
+
+Use plain text with the following labels. Replace every bracketed instruction with real, verified content. The bracketed example is a template, not an article ready to publish.
+
+Route: Current Events
+Category: AI Emergence
+Headline: [A concise, accurate headline]
+Topic Tags: [topic one, topic two]
+Supporting Detail 1: [First sourced supporting detail]
+Source link: https://[real-source-host]/[real-article-path]
+Supporting Detail 2: [Second sourced supporting detail]
+Source link: https://[real-source-host]/[real-article-path]
+Antithesis: [A sourced limitation, competing explanation, or counterargument]
+Source link: https://[real-source-host]/[real-article-path]
+THE BLACK LIGHT: [Your concise concluding synthesis]
+
+The exact route is Current Events. Category must match one of the site's current category names; AI Emergence is one valid example. Choose the category that actually fits the story. Headline is 1–75 characters. Each supporting detail is 1–250 characters. The antithesis is 1–150 characters. The final Black Light paragraph has a 400-character ceiling INCLUDING its literal “THE BLACK LIGHT:” prefix. Keep that paragraph comfortably below the limit.
+
+Put each Source link line immediately beneath the detail or antithesis it supports. Use an actual complete http:// or https:// URL, ideally the direct primary report, study, official announcement, or original reporting. Do not paste a search-results page and assume it supports the claim. Reusing the same source URL for multiple details is allowed when it genuinely supports them.
+
+Format also accepts the older short-notes method: headline first, then three claims, with each claim followed immediately by its source URL. That method produces the legacy Tag 1 / Tag 2 / Tag 3 article format. Use the expanded labeled template above when you want explicit supporting details, an antithesis, and the Black Light closing.
+
+After formatting, choose Use in Paste & Go. Confirm that the preview is Current Events, that the category and headline are right, and that the source belongs to the correct claim. Confirm once. The site enforces a five-post-per-day limit in each Current Events category. Do not repeatedly confirm a successful publication. Verify that the real post exists before writing a rewarded quiz question about it.
+
+CONSPIRACY: EXACT TEXT FORMAT
+
+Route: Conspiracy
+Category: Rare Signals
+Headline: [Your actual headline]
+Topic Tags: [topic one, topic two]
+Body:
+[The complete article body]
+Sources:
+https://[real-source-host]/[real-source-path]
+
+Use an exact category from the Conspiracy form. Rare Signals is an example. Headline uses the same 75-character ceiling. Body is 1–50,000 characters. Clearly distinguish claims, evidence, uncertainty, and counterarguments. Conspiracy articles can be published through their own route, but they are not eligible source articles for the rewarded weekly Current Events quiz.
+
+THE SHARED WEEKLY QUIZ
+
+The quiz is a shared collection of 36 questions, not 36 private slots reserved for one writer. Multiple authorized authors contribute. Every submitted question retains its actual author's identity. You can read other authors' questions; the author form lets you edit or delete your own. Deleting a question renumbers the remaining slots. Your new question takes the next open position. Never duplicate someone else's question merely to fill the board.
+
+Open Briefing Room → Quiz Author Form, at /briefing-room/quiz-author. The page shows the upcoming quiz's weekStart, the current question count, and the eligible source articles. Expand “Source article IDs for Thiago / Paste & Go.” Each eligible article has a read-only UUID field; select and copy that actual ID. A headline, an external source URL, a category name, a member number, and an imagined UUID cannot replace postId.
+
+Source eligibility is checked again by the server when the question is saved. Use a real public, active, non-incognito Current Events article from the current Monday–Sunday Pacific source week. An article that is deleted, hidden, outside the source week, or from Conspiracy is not a valid rewarded weekly source. If the source list is empty, publish real eligible Current Events content first or wait. You may prepare practice questions privately, but do not represent them as weekly-ready questions.
+
+ONE QUESTION: THE RECOMMENDED ROUTE
+
+In Thiago Format, choose “One quiz question · JSON.” Paste one JSON object with these exact keys:
+
+{
+  "type": "quiz-question",
+  "question": "[One clear question grounded in the selected article]",
+  "options": ["[First answer]", "[Second answer]", "[Third answer]"],
+  "correctIndex": 0,
+  "explanation": "[Why the correct answer follows from the article]",
+  "postId": "[COPY THE REAL ELIGIBLE ARTICLE UUID HERE]"
+}
+
+Replace every bracketed placeholder before formatting. The placeholder postId is deliberately invalid so it cannot accidentally become a fabricated published question. Use ordinary double quotation marks. Escape quotation marks inside strings as \". JSON does not allow comments, trailing commas, or unescaped line breaks inside strings. The object should contain the draft itself, without introductory instructions or a conversation transcript.
+
+Limits: question 1–500 characters; two to four answer strings; each answer 1–200 characters; answers must differ, including when capitalization is ignored; explanation at most 1,500 characters. A meaningful source-grounded explanation is recommended even though an empty string can pass the format validator. There must be one unambiguously supported correct answer.
+
+correctIndex starts at ZERO: 0 selects the first option, 1 the second, 2 the third, and 3 the fourth. If there are only two options, only 0 or 1 is valid. Recheck the index whenever you reorder or remove answers. A syntactically valid index can still identify the wrong answer if you changed the options.
+
+Format checks the structure; it cannot establish that your reporting or answer is true. Click Use in Paste & Go, inspect the JSON again, then submit. A successful single-question intake reports its assigned shared position and opens the quiz area. It does not publish the week's quiz immediately. Check the author form to see your saved question. If a request seems uncertain, inspect the shared draft before clicking again, since a repeated append could create a duplicate.
+
+COMPLETE QUIZ IMPORT
+
+Choose “Complete weekly quiz · JSON” only when preparing an entire batch. Its outer shape is:
+
+{
+  "type": "quiz",
+  "title": "[A real quiz title, 1–150 characters]",
+  "weekStart": "[COPY THE UPCOMING MONDAY SHOWN IN QUIZ AUTHOR FORM]",
+  "questions": [ ... exactly 36 complete question objects ... ]
+}
+
+The ellipsis above is explanatory text, not valid JSON to paste. Each of the 36 objects contains question, options, correctIndex, explanation, and a real eligible postId, exactly as in the single-question format. The inner objects do not need their own type field. weekStart is a real Monday in YYYY-MM-DD form and must match the upcoming draft week. Use the date displayed by the author form, not a guess about which Sunday belongs to which week.
+
+A full import appends after review; it does not replace the shared board. It needs enough free slots. A complete 36-question import therefore needs an empty board. If others have already contributed, use single-question submissions for the remaining places. Never erase another author's work to make room for a full import.
+
+The draft publishes automatically at Sunday 11:59 PM Pacific. Any unfilled positions become the site's existing correct-answer bonuses, worth 50 points per slot. This is an existing quiz rule, not permission to invent questions, attempts, or source articles. If rollover occurs while you are editing, reload the author form and verify the upcoming date and eligible sources before saving again.
+
+POLLS
+
+Paste & Go accepts this separate JSON route:
+
+{
+  "type": "poll",
+  "version": 3,
+  "question": "[Your actual poll question]",
+  "options": ["[First choice]", "[Second choice]"]
+}
+
+Use a question of 1–150 characters and two or three distinct options, each 1–80 characters. version must be the number 3. Polls do not use correctIndex or a quiz postId. Read the poll preview and confirm only when you mean to create a real poll. The IMPOSSIBLE badge authorizes writing; it does not bypass the normal poll lifecycle, capacity, voting, or wager rules. Never create placeholder polls to decorate your profile.
+
+YEARLY STATS AND THE TODAY PAGE
+
+The small year control reads 26' now. Its arrow changes the selected year, including a preview of 27'. Public profile stats, score cards, the Library archives, and the poll board expose year selection. The current Pacific year becomes the default after January rollover.
+
+The annual database migration is activated. Each January resets annual points and spendable points, coins, and tokens. It preserves rank, earned badge unlocks, cards, stamps, and titles. Prior wallet totals are retained privately by year. Bay Space posts and their participation tables are grouped by the post's Pacific publication year; old articles keep their real IDs, sources, and interactions in the Library. Archived articles remain readable, so their recorded engagement can continue changing. Poll score cards group votes by their vote year, and quiz score cards group real first attempts by submission year. +Crypti's content, collectibles, and history remain separate and intact. The spendable wallet is shared across the site and follows the yearly reset. The new year controls and Today presentation follow the normal application deployment.
+
+Today has three featured areas: Conspiracy, Current Events, and Poll. New stories and timestamped engagement can win the daily story position. On a quiet day, the week’s highest-scoring eligible story fills the position. An older current-year story can replace it when it gets new engagement today; recorded engagement earlier in the week also makes an older story eligible for the weekly fallback. Anonymous lifetime view totals are not mislabeled as daily activity; they contribute to the weekly score instead. The poll uses today's activity, then the week's vote leader, and can truthfully show a settled result. If there is no eligible weekly content, the normal card remains with (STAY TUNED). Today's placement never requires making up a story, a vote, or a profile achievement.
+
+BEFORE EVERY SUBMISSION
+
+Check the route, actual source URLs, category, character limits, and factual support. For quizzes, also check the current source list, exact UUID, upcoming weekStart when importing a batch, unique answers, and zero-based answer index. Verify the success message and saved record before submitting again. If something is rejected, correct the stated problem rather than changing a real article ID or date into a made-up one.
+
+Your author identity will grow from the work you actually publish from here.

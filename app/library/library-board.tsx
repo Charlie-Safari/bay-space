@@ -18,7 +18,9 @@ import {
 } from "../components/favorite-store";
 import { recordPostVisit } from "../components/post-visit-client";
 import { isBayoClub } from "../../lib/bay-space-roles";
-import { getArchive2026PostHref, isArchived2026Post } from "../../lib/post-era";
+import ActivityYearSwitch from "../components/activity-year-switch";
+import { getRecordYear } from "../../lib/activity-year";
+import { getArchivedPostHref, isArchivedBayPost } from "../../lib/post-era";
 import {
   formatPointTenths,
   getBaySpacePostPointTenths,
@@ -95,8 +97,8 @@ function getPostChannelLabel(post: BayPost) {
 }
 
 function getPostLinkPath(post: BayPost) {
-  if (isArchived2026Post(post)) {
-    return post.incognito ? `/library#library-${post.id}` : getArchive2026PostHref(post.id);
+  if (isArchivedBayPost(post)) {
+    return post.incognito ? `/library#library-${post.id}` : getArchivedPostHref(post.id, post.createdAt);
   }
   if (post.category === "daily-food") {
     return `/facts-on-news#post-${post.id}`;
@@ -126,8 +128,9 @@ function getLibrarySearchText(post: BayPost) {
     .toLowerCase();
 }
 
-export default function LibraryBoard({ initialArchive = false }: { initialArchive?: boolean }) {
-  const [archiveView, setArchiveView] = useState(initialArchive);
+export default function LibraryBoard({ initialYear }: { initialYear?: number }) {
+  const [archiveYear, setArchiveYear] = useState(initialYear ?? 2026);
+  const [archiveView, setArchiveView] = useState(Boolean(initialYear));
   const [query, setQuery] = useState("");
   const [posts, setPosts] = useState<BayPost[]>([]);
   const [members, setMembers] = useState<SavedMember[]>([]);
@@ -141,7 +144,7 @@ export default function LibraryBoard({ initialArchive = false }: { initialArchiv
       getBayPosts().then((savedPosts) => {
         setPosts(savedPosts.filter((post) => !isCryptiPost(post)));
         const linkedPost = savedPosts.find((post) => post.id === getLibraryHashId());
-        if (linkedPost && !linkedPost.incognito && isArchived2026Post(linkedPost)) setArchiveView(true);
+        if (linkedPost && !linkedPost.incognito && isArchivedBayPost(linkedPost)) { setArchiveView(true); setArchiveYear(getRecordYear(linkedPost.createdAt)); }
       });
     }
 
@@ -214,7 +217,7 @@ export default function LibraryBoard({ initialArchive = false }: { initialArchiv
 
       setOpenPostId(postId);
       const linkedPost = posts.find((post) => post.id === postId);
-      if (linkedPost && !linkedPost.incognito && isArchived2026Post(linkedPost)) setArchiveView(true);
+      if (linkedPost && !linkedPost.incognito && isArchivedBayPost(linkedPost)) { setArchiveView(true); setArchiveYear(getRecordYear(linkedPost.createdAt)); }
     }
 
     openFromHash();
@@ -278,11 +281,11 @@ export default function LibraryBoard({ initialArchive = false }: { initialArchiv
     return posts
       .filter((post) => {
         if (archiveView) {
-          return isArchived2026Post(post) && !post.incognito &&
+          return isArchivedBayPost(post) && getRecordYear(post.createdAt) === archiveYear && !post.incognito &&
             (!normalizedQuery || getLibrarySearchText(post).includes(normalizedQuery));
         }
 
-        if (isArchived2026Post(post) && !post.incognito) return false;
+        if (isArchivedBayPost(post) && !post.incognito) return false;
         if (!normalizedQuery) {
           return isLibraryPost(post);
         }
@@ -296,9 +299,9 @@ export default function LibraryBoard({ initialArchive = false }: { initialArchiv
       .sort((leftPost, rightPost) =>
         leftPost.title.localeCompare(rightPost.title),
       );
-  }, [posts, query, archiveView]);
+  }, [posts, query, archiveView, archiveYear]);
 
-  const archiveCount = posts.filter((post) => isArchived2026Post(post) && !post.incognito).length;
+  const archiveCount = posts.filter((post) => isArchivedBayPost(post) && getRecordYear(post.createdAt) === archiveYear && !post.incognito).length;
 
   return (
     <div className="mt-10 grid max-w-3xl gap-5">
@@ -311,17 +314,18 @@ export default function LibraryBoard({ initialArchive = false }: { initialArchiv
           Library
         </Link>
         <Link
-          href="/library?year=2026"
+          href={`/library?year=${archiveYear}`}
           aria-current={archiveView ? "page" : undefined}
           className="rounded-full border border-[#72c16a]/40 px-5 py-3 text-sm font-bold"
         >
-          2026 archive · {archiveCount}
+          {archiveYear} archive · {archiveCount}
         </Link>
       </nav>
 
       {archiveView ? (
         <div>
-          <h2 className="text-3xl font-semibold">2026 archive</h2>
+          <h2 className="text-3xl font-semibold">{archiveYear} archive</h2>
+          <ActivityYearSwitch year={archiveYear} onChange={setArchiveYear} />
           <p className="mt-3 text-sm leading-6 text-[#d7ffd0]">
             Conspiracy, Current Events, and news from the first chapter. Original posts,
             sources, comments, and interactions are preserved here.
@@ -331,7 +335,7 @@ export default function LibraryBoard({ initialArchive = false }: { initialArchiv
 
       <label className="grid gap-2">
         <span className="text-xs font-black uppercase tracking-[0.22em] text-[#d7ffd0]">
-          {archiveView ? "Search the 2026 archive" : "Search the library"}
+          {archiveView ? `Search the ${archiveYear} archive` : "Search the library"}
         </span>
         <input
           value={query}
@@ -369,7 +373,7 @@ export default function LibraryBoard({ initialArchive = false }: { initialArchiv
               >
                 <span className="block text-xs font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
                   {archiveView
-                    ? `2026 · ${postChannelLabel}`
+                    ? `${archiveYear} · ${postChannelLabel}`
                     : isLibraryPost(post)
                     ? `shelf label: ${post.shelfLabel || post.title}`
                     : `${postChannelLabel} tag match`}

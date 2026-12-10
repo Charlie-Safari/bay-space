@@ -20,7 +20,7 @@ export default async function Library({ searchParams }: {
         </h1>
         <p className="mt-8 max-w-2xl border-l-2 border-[#39ff14] pl-4 text-base leading-7 text-[#d7ffd0] sm:text-lg">
           A home for lasting ideas. Explore the collection or revisit the stories
-          in the 2026 archive.
+          in the yearly archives.
         </p>
 
         <Link
@@ -37,7 +37,7 @@ export default async function Library({ searchParams }: {
           <LibraryCodeSearch />
         </div>
 
-        <LibraryBoard key={year ?? "current"} initialArchive={year === "2026"} />
+        <LibraryBoard key={year ?? "current"} initialYear={year && /^20\d{2}$/.test(year) ? Number(year) : undefined} />
       </section>
     </main>
   );

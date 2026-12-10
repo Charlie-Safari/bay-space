@@ -2,8 +2,8 @@
 
 import type { BayPost, BayPostCategory } from "../../lib/bay-space-types";
 import {
-  getArchive2026PostHref,
-  isArchived2026Post,
+  getArchivedPostHref,
+  isArchivedBayPost,
   type PostScope,
 } from "../../lib/post-era";
 
@@ -66,8 +66,8 @@ export async function redirectArchivedPostLink(category: BayPostCategory, postId
   try {
     const archivedPosts = await getBayPostsByCategory(category, "archive-2026");
     const post = archivedPosts.find((candidate) => candidate.id === postId);
-    if (!post || post.incognito || !isArchived2026Post(post)) return false;
-    window.location.replace(getArchive2026PostHref(post.id));
+    if (!post || post.incognito || !isArchivedBayPost(post)) return false;
+    window.location.replace(getArchivedPostHref(post.id, post.createdAt));
     return true;
   } catch {
     return false;

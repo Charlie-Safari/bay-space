@@ -6,7 +6,7 @@ import { getPostTopicTags } from "../../../lib/bay-space-tags";
 import { defaultDailyFoodCategory } from "../../../lib/daily-food-categories";
 import { getSiteUrl } from "../../../lib/site-url";
 import type { BayPost } from "../../../lib/bay-space-types";
-import { isArchived2026Post } from "../../../lib/post-era";
+import { isArchivedBayPost } from "../../../lib/post-era";
 
 export const dynamic = "force-dynamic";
 
@@ -177,7 +177,7 @@ export async function GET() {
     const siteUrl = getSiteUrl();
     const posts = await listPosts("daily-food");
     const inventoryPosts = posts
-      .filter((post) => !post.incognito && post.meta?.cryptiPost !== "true" && !isArchived2026Post(post))
+      .filter((post) => !post.incognito && post.meta?.cryptiPost !== "true" && !isArchivedBayPost(post))
       .map((post) => buildInventoryItem(post, generatedAt, siteUrl));
 
     return Response.json(

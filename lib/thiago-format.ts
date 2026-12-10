@@ -1,12 +1,20 @@
 import { parseThiagoV3 } from "./thiago-v3-intake";
 
 export type ThiagoArticleRoute = "daily-food" | "theory";
+export type ThiagoFormatRoute = ThiagoArticleRoute | "quiz-question" | "quiz";
 
-export function formatThiagoDraft(input: string, route: ThiagoArticleRoute) {
+export function formatThiagoDraft(input: string, route: ThiagoFormatRoute) {
   const text = input.replace(/\r\n?/g, "\n").trim()
     .replace(/^\x60\x60\x60(?:text|json|markdown)?[^\S\n]*\n/i, "")
     .replace(/\n\x60\x60\x60\s*$/, "").trim();
   if (!text) throw new Error("Paste draft text first.");
+  if (route === "quiz-question" || route === "quiz") {
+    const draft = parseThiagoV3(text);
+    if (draft?.kind !== route) throw new Error(route === "quiz-question"
+      ? "Paste one quiz-question JSON object with a real Current Events postId."
+      : "Paste a complete quiz JSON object with exactly 36 questions.");
+    return JSON.stringify(draft.kind === "quiz-question" ? { type: "quiz-question", ...draft.question } : { type: "quiz", ...draft.draft }, null, 2);
+  }
 
   if (text.startsWith("{") || /^[ \t]*Route:/im.test(text)) {
     const formatted = text.startsWith("{") ? text : text

@@ -1,4 +1,5 @@
 import { supabaseRequest } from "./supabase/server";
+import { getActivityYear, getYearDateFilter } from "./activity-year";
 import type { BayMember } from "./bay-space-types";
 import { getQuizWeek, quizDateStart, validateQuizQuestion, type SharedQuizQuestion, type PublishedQuizQuestion } from "./bay-space-quiz-format";
 
@@ -45,9 +46,9 @@ export function gradeQuiz(questions: PublishedQuizQuestion[], answers: unknown):
   return answers.reduce<number>((total, answer, index) => total + Number(questions[index] === null || answer === questions[index].correctIndex), 0);
 }
 
-export async function getQuizStats(member: string): Promise<QuizStats | null> {
+export async function getQuizStats(member: string, year = getActivityYear()): Promise<QuizStats | null> {
   try {
-    const rows = await supabaseRequest<QuizAttempt[]>("weekly_quiz_attempts", { query: { member_number: `eq.${Number(member)}`, select: "correct_count,question_count,points_awarded" } });
+    const rows = await supabaseRequest<QuizAttempt[]>("weekly_quiz_attempts", { query: { member_number: `eq.${Number(member)}`, and: getYearDateFilter(year), select: "correct_count,question_count,points_awarded" } });
     const correct = rows.reduce((sum, row) => sum + row.correct_count, 0);
     const total = rows.reduce((sum, row) => sum + row.question_count, 0);
     const proportion = total ? correct / total : 0;

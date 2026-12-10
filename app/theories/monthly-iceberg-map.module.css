@@ -69,6 +69,14 @@
   text-transform: uppercase;
 }
 
+.depthHero {
+  position: relative;
+  isolation: isolate;
+  background: #03120f url("/brand/conspiracy-below-surface.webp") center top / cover no-repeat;
+}
+
+.depthHero figcaption { position: relative; z-index: 1; }
+
 .iceberg::before {
   position: absolute;
   z-index: -1;
@@ -121,6 +129,14 @@
   animation-delay: inherit;
 }
 
+.depths .marker { width: clamp(2rem, 6vw, 2.85rem); }
+.depths .light { width: clamp(0.43rem, 1.12vw, 0.67rem); }
+.depths[data-etching] :is(.marker, .categoryOverlay) { opacity: 0; }
+
+@media (pointer: coarse) {
+  .depths .marker { min-width: 2.4rem; }
+}
+
 .light::before {
   position: absolute;
   inset: 0;
@@ -163,8 +179,22 @@
 
 .marker:is(:hover, :focus-visible, [aria-expanded="true"]) .light::before {
   box-shadow: 0 0 0.35rem #e0ffd9, 0 0 0 0.22rem #71ff8e68, 0 0 0 0.43rem #71ff8e34, 0 0 0.95rem 0.5rem #57ff809e;
+}
+
+.crestMap .marker:is(:hover, :focus-visible, [aria-expanded="true"]) .light::before {
   opacity: 1;
   animation-name: none;
+}
+
+.depths .marker[data-signal-state="read"] .light::before {
+  border: 1px solid #81c7ad;
+  background: #16382f;
+  box-shadow: 0 0 0 1px #022018;
+}
+
+.depths .marker[data-signal-state="read"]:is(:hover, :focus-visible) .light::before {
+  border-color: #b0eed4;
+  box-shadow: 0 0 0 0.18rem #81c7ad33;
 }
 
 .marker:focus-visible {

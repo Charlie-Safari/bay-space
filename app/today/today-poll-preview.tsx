@@ -1,4 +1,5 @@
 "use client";
+import { selectFeaturedPoll } from "../../lib/today-featured";
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -69,21 +70,11 @@ export default function TodayPollPreview() {
     };
   }, [refresh]);
 
-  const poll = useMemo(() => data?.polls.filter((candidate) => {
-    const opensAt = Date.parse(candidate.opensAt);
-    const closesAt = Date.parse(candidate.closesAt);
-    return candidate.status === "open" &&
-      Number.isFinite(opensAt) && Number.isFinite(closesAt) &&
-      opensAt <= now && now < closesAt;
-  }).sort((left, right) =>
-    right.totalVotes - left.totalVotes ||
-    Date.parse(right.createdAt) - Date.parse(left.createdAt) ||
-    left.id.localeCompare(right.id),
-  )[0] ?? null, [data, now]);
+  const poll = useMemo(() => selectFeaturedPoll(data?.polls ?? [], new Date(now)), [data, now]);
 
   // Remove the card at its exact closing boundary, including between clock ticks.
   useEffect(() => {
-    if (!poll) return;
+    if (!poll || Date.parse(poll.closesAt) <= Date.now()) return;
     const closesAt = Date.parse(poll.closesAt);
     const timer = window.setTimeout(() => setNow(Date.now()), Math.max(0, closesAt - Date.now() + 1));
     return () => window.clearTimeout(timer);
@@ -95,8 +86,8 @@ export default function TodayPollPreview() {
     <section className={styles.preview} aria-labelledby="today-live-poll-title">
       <div className={styles.heading}>
         <div>
-          <p><span aria-hidden="true" />The conversation continues</p>
-          <h2 id="today-live-poll-title">Live poll</h2>
+          <p><span aria-hidden="true" />Featured today</p>
+          <h2 id="today-live-poll-title">Poll</h2>
         </div>
         <Link href="/polls">View all polls <span aria-hidden="true">↗</span></Link>
       </div>

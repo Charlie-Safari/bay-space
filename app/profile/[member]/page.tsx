@@ -10,13 +10,14 @@ import styles from "./profile.module.css";
 import {
   countSavedPosts,
   getMember,
-  getMemberProfileVisitCount,
+  getPublicMemberYearTotals,
   listSavedPostsByMember,
   listPostsByAuthor,
   listPostsByAuthorForStats,
 } from "../../../lib/bay-space-db";
 import { getPollStats } from "../../../lib/bay-space-polls";
 import { getQuizStats } from "../../../lib/bay-space-quizzes";
+import { getRecordYear, getActivityYear, parseActivityYear } from "../../../lib/activity-year";
 import { BayPost } from "../../../lib/bay-space-types";
 import {
   isBayoClub,
@@ -38,6 +39,7 @@ import {
 } from "../../../lib/bay-space-ranks";
 
 type PublicProfileProps = {
+  searchParams: Promise<{ year?: string }>;
   params: Promise<{
     member: string;
   }>;
@@ -98,17 +100,19 @@ function PostList({ posts }: { posts: BayPost[] }) {
   );
 }
 
-export default async function PublicProfile({ params }: PublicProfileProps) {
+export default async function PublicProfile({ params, searchParams }: PublicProfileProps) {
   const { member: memberId } = await params;
+  const { year: requestedYear } = await searchParams;
+  const year = parseActivityYear(requestedYear ?? null) ?? getActivityYear();
   const member = await getMember(memberId);
   const posts = (await listPostsByAuthor(memberId)).filter(
-    (post) => !isCryptiPost(post),
+    (post) => !isCryptiPost(post) && getRecordYear(post.createdAt) === year,
   );
   const favoritePosts = (await listSavedPostsByMember(memberId)).filter(
-    (post) => !isCryptiPost(post),
+    (post) => !isCryptiPost(post) && getRecordYear(post.createdAt) === year,
   );
   const statsPosts = (await listPostsByAuthorForStats(memberId)).filter(
-    isBaySpaceProfileScorePost,
+    (post) => isBaySpaceProfileScorePost(post) && getRecordYear(post.createdAt) === year,
   );
   const favoriteCounts = await countSavedPosts(
     statsPosts.map((post) => post.id),
@@ -125,9 +129,10 @@ export default async function PublicProfile({ params }: PublicProfileProps) {
     (total, post) => total + getPostVisitCount(post),
     0,
   );
-  const pageVisits = await getMemberProfileVisitCount(memberId);
-  const pollStats = await getPollStats(memberId);
-  const quizStats = await getQuizStats(memberId);
+  const annualTotals = await getPublicMemberYearTotals(memberId, year);
+  const pageVisits = annualTotals.profileVisits;
+  const pollStats = await getPollStats(memberId, year);
+  const quizStats = await getQuizStats(memberId, year);
   const isBayoClubMember = isBayoClub(member);
   const isCryptiMember = isCrypti(member);
   const isOracleMember = isOracle(member);
@@ -216,9 +221,11 @@ export default async function PublicProfile({ params }: PublicProfileProps) {
                 }}
               />
               <ProfileStatsCard
+                key={year}
+                year={year}
                 initialPageVisits={pageVisits}
-                lifetimePoints={member.lifetimePoints}
-                lifetimeTokens={member.lifetimeTokens}
+                lifetimePoints={annualTotals.points}
+                lifetimeTokens={annualTotals.tokens}
                 member={member.member}
                 totalFavoriteCount={totalFavoriteCount}
                 totalPostCount={statsPosts.length}
@@ -239,7 +246,7 @@ export default async function PublicProfile({ params }: PublicProfileProps) {
               stamps={ownedStamps}
             />
 
-            <ProfilePollScoreCard stats={pollStats} quizStats={quizStats} />
+            <ProfilePollScoreCard year={year} stats={pollStats} quizStats={quizStats} />
 
             <div className="mt-8 grid gap-4 lg:grid-cols-3">
               <section className={styles.collection}>

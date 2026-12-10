@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomInt } from "crypto";
 import { getPacificDateKey, isBirthdayOn } from "./pacific-date";
+import { getActivityYear, getRecordYear, firstActivityYear } from "./activity-year";
 import { isKnowSomethingCategory, knowSomethingCategory, knowSomethingDeleteWindowMs } from "./theory-categories";
 import {
   SupabaseServerError,
@@ -167,6 +168,7 @@ type MemberTicketVote = {
 };
 
 type MemberLinks = Partial<NonNullable<BayMember["links"]>> & {
+  _activityYear?: number;
   _birthdayDay?: string;
   _activeBayoCards?: string[];
   _bayoCards?: string[];
@@ -1398,7 +1400,7 @@ export async function getMember(memberId: string) {
   const member = await getMemberRowByNumber(memberId);
 
   return member
-    ? getPublicMemberFromRow(await syncMemberPassiveMoneyPrinter(member))
+    ? getPublicMemberFromRow(await syncMemberPassiveMoneyPrinter(await syncMemberActivityYear(member)))
     : null;
 }
 
@@ -2861,7 +2863,7 @@ export async function getMemberFromSessionToken(
   if (!member) return null;
 
   const synced = await syncMemberRankProgress(
-    await syncMemberPassiveMoneyPrinter(member),
+    await syncMemberPassiveMoneyPrinter(await syncMemberActivityYear(member)),
     includeParticipation,
   );
   if (!synced) return null;
@@ -3660,14 +3662,46 @@ function getStatsMiscRows(member: MemberRow): BayStatsMiscRow[] {
   ];
 }
 
-export async function getMemberStats(memberId: string): Promise<BayMemberStats> {
-  const member = await getMemberRowByNumber(memberId);
+async function syncMemberActivityYear(member: MemberRow): Promise<MemberRow> {
+  if ((member.links?._activityYear ?? firstActivityYear) >= getActivityYear()) return member;
+  const rows = await supabaseRequest<MemberRow[]>("rpc/ensure_member_activity_year", {
+    method: "POST", body: { p_member_number: member.member_number },
+  });
+  if (!rows[0]) throw new BaySpaceStorageError("Unable to start the new activity year.");
+  return rows[0];
+}
 
-  if (!member) {
+async function getMemberYearWallet(member: MemberRow, year: number): Promise<MemberRow> {
+  const currentYear = getActivityYear();
+  if (year === currentYear) return member;
+  if (year < currentYear) {
+    const rows = await supabaseRequest<{ wallet: Pick<MemberRow, "lifetime_points" | "available_points" | "bayo_coins" | "links"> }[]>("member_year_archives", {
+      query: { member_id: `eq.${member.id}`, year: `eq.${year}`, select: "wallet" },
+    });
+    if (rows[0]) return { ...member, ...rows[0].wallet,
+      links: { ...rows[0].wallet.links, _cryptiStats: member.links?._cryptiStats } };
+  }
+  return { ...member, lifetime_points: 0, available_points: 0, bayo_coins: 0,
+    links: { _bayoTokens: 0, _lifetimeBayoTokens: 0, _stats: { profileVisits: 0 }, _cryptiStats: member.links?._cryptiStats } };
+}
+
+export async function getPublicMemberYearTotals(memberId: string, year: number) {
+  const stored = await getMemberRowByNumber(memberId);
+  if (!stored) return { points: 0, tokens: 0, profileVisits: 0 };
+  const member = await getMemberYearWallet(await syncMemberActivityYear(stored), year);
+  return { points: normalizePointBalance(member.lifetime_points), tokens: getMemberLifetimeBayoTokens(member), profileVisits: getMemberProfileVisits(member) };
+}
+
+export async function getMemberStats(memberId: string, year = getActivityYear()): Promise<BayMemberStats> {
+  const storedMember = await getMemberRowByNumber(memberId);
+
+  if (!storedMember) {
     throw new BaySpaceStorageError("Authenticated member not found.");
   }
 
-  const posts = await listPosts();
+  const member = await syncMemberActivityYear(storedMember);
+  const wallet = await getMemberYearWallet(member, year);
+  const posts = (await listPosts()).filter((post) => isCryptiPost(post) || getRecordYear(post.createdAt) === year);
   const postIds = posts.map((post) => post.id);
   const [
     favoriteCounts,
@@ -3746,7 +3780,7 @@ export async function getMemberStats(memberId: string): Promise<BayMemberStats> 
     factsPosts: ownBaySpacePosts
       .filter((post) => post.category === "daily-food")
       .map((post) => getStatsPostRow(post, favoriteCounts)),
-    miscPoints: getStatsMiscRows(member),
+    miscPoints: getStatsMiscRows(wallet).map((row) => row.label === "lifetime points" ? { ...row, label: "year points" } : row),
   };
 }
 
