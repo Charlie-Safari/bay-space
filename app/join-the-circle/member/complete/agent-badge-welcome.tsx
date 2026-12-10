@@ -165,7 +165,7 @@ export default function AgentBadgeWelcome({ member }: AgentBadgeWelcomeProps) {
       setPhase("destroying");
       const matrixTimer = window.setTimeout(() => setPhase("matrix"), 720);
       const routeTimer = window.setTimeout(
-        () => router.replace(briefingHref),
+        () => router.replace(`${briefingHref}&arrival=signup`),
         1900,
       );
       timersRef.current.push(matrixTimer, routeTimer);

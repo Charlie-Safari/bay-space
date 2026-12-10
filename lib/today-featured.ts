@@ -11,8 +11,8 @@ export function getFeaturedWeekStart(now: Date) {
   return day.toISOString().slice(0, 10);
 }
 export const featuredChannels: TodayCategory[] = [
-  { id: "featured-conspiracy", label: "Conspiracy", channel: "Conspiracy", href: "/theories", matches: post => post.category === "theory" },
   { id: "featured-events", label: "Current Events", channel: "Current Events", href: "/facts-on-news", matches: post => post.category === "daily-food" || post.category === "top-story" },
+  { id: "featured-conspiracy", label: "Conspiracy", channel: "Conspiracy", href: "/theories", matches: post => post.category === "theory" },
 ];
 export function selectFeaturedStories(posts: BayPost[], now: Date, favorites: Record<string, number> = {}, dailyPoints: Record<string, number> = {}, weeklyPoints: Record<string, number> = {}) {
   const today = getTodayDateKey(now);

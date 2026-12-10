@@ -180,6 +180,7 @@ type MemberLinks = Partial<NonNullable<BayMember["links"]>> & {
   _impossibleBadgeAuthorizedAt?: string;
   _impossibleBadgeReserve?: number;
   _onboardingCompletedAt?: string;
+  _baseCampPasswordOffer?: "pending" | "shown";
   _participationRewardKeys?: string[];
   _cryptiStats?: MemberCryptiStats;
   _moneyPrinter?: MemberMoneyPrinter;
@@ -1487,6 +1488,7 @@ export async function completeMember(
         agreement_accepted_at: input.agreementAcceptedAt,
         agreement_version: input.agreementVersion,
         ...(memberNumber ? { member_number: memberNumber } : {}),
+        links: { _baseCampPasswordOffer: "pending" },
         name: normalizeName(input.name),
         ref_name: refName,
         title: normalizeTitle(input.title || input.name),
@@ -1938,6 +1940,35 @@ export async function completeMemberOnboarding(memberId: string) {
   });
 
   return rows[0] ? getPublicMemberFromRow(rows[0]) : null;
+}
+
+export async function claimBaseCampPasswordOffer(memberId: string) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const member = await getMemberRowByNumber(memberId);
+    if (!member?.links?._onboardingCompletedAt || member.links._baseCampPasswordOffer !== "pending") {
+      return false;
+    }
+
+    // Claim before showing the dialog so a second tab cannot offer it again.
+    const rows = await supabaseRequest<Pick<MemberRow, "id">[]>("members", {
+      body: {
+        links: { ...member.links, _baseCampPasswordOffer: "shown" },
+        updated_at: new Date().toISOString(),
+      },
+      method: "PATCH",
+      prefer: "return=representation",
+      query: {
+        id: `eq.${member.id}`,
+        deleted_at: "is.null",
+        updated_at: `eq.${member.updated_at}`,
+        "links->>_baseCampPasswordOffer": "eq.pending",
+        select: "id",
+      },
+    });
+    if (rows.length > 0) return true;
+  }
+
+  return false;
 }
 
 export async function exchangeMemberPointsForCoins(

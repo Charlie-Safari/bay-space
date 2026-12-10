@@ -78,7 +78,7 @@ export function TodayView({ posts, favoriteCounts, dailyPoints = {}, weeklyPoint
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}><span aria-hidden="true" />{dateLabel}</p>
           <h1 id="today-title">Today.</h1>
-          <p className={styles.intro}>Three signals. Conspiracy, Current Events, and the community poll.</p>
+          <p className={styles.intro}>Three signals. Current Events, Conspiracy, and the community poll.</p>
           <div className={styles.heroLinks}>
             <a href="#today-categories" className={styles.primaryLink}>Explore today <span aria-hidden="true">↗</span></a>
             <Link href="/library?year=2026">Open the 2026 archive <span aria-hidden="true">↗</span></Link>
@@ -94,7 +94,7 @@ export function TodayView({ posts, favoriteCounts, dailyPoints = {}, weeklyPoint
       {state === "error" ? <div className={styles.status} role="alert"><h3>Today’s stories couldn’t load.</h3><p>Please try again in a moment.</p><button type="button" onClick={onRetry}>Try again</button></div> : null}
       {state === "ready" ? (
         <div className={styles.populatedFeed}>
-          {stories.map(story => <TodayStoryCard key={story.category.id} {...story} featured />)}
+          {stories.map(story => <TodayStoryCard key={story.category.id} {...story} />)}
         </div>
       ) : null}
       <TodayPollPreview />

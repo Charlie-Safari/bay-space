@@ -4,6 +4,7 @@ import {
   applyMemberWildCard,
   authorizeMemberImpossibleBadge,
   changeMemberPin,
+  claimBaseCampPasswordOffer,
   claimMemberDailySpin,
   claimMemberMoneyPrinterI,
   completeMemberOnboarding,
@@ -395,6 +396,11 @@ export async function PATCH(request: Request, context: MemberContext) {
       }
 
       return Response.json({ member });
+    }
+
+    if (body.action === "claim-base-camp-password-offer") {
+      const show = await claimBaseCampPasswordOffer(memberId);
+      return Response.json({ show }, { headers: { "Cache-Control": "private, no-store" } });
     }
 
     if (body.action === "exchange-coins") {

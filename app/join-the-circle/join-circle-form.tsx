@@ -9,12 +9,6 @@ import {
 
 type SignupPhase = "username" | "password";
 
-const signupPasswordStoragePrefix = "bay-space-signup-password";
-
-export function getSignupPasswordStorageKey(member: string) {
-  return `${signupPasswordStoragePrefix}:${member}`;
-}
-
 export default function JoinCircleForm() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -159,10 +153,6 @@ export default function JoinCircleForm() {
         return;
       }
 
-      window.sessionStorage.setItem(
-        getSignupPasswordStorageKey(pendingMember),
-        password,
-      );
       setPassword("");
       router.push(data.nextPath);
     } catch {
@@ -176,6 +166,7 @@ export default function JoinCircleForm() {
   return (
     <form
       onSubmit={activate}
+      autoComplete="off"
       className="mt-10 w-full max-w-md border-2 border-[#39ff14] bg-black p-3 font-[Courier_New,Courier,monospace] shadow-[0_0_18px_rgba(57,255,20,0.18)]"
       aria-label="Create your user name"
     >
@@ -199,7 +190,7 @@ export default function JoinCircleForm() {
           <input
             ref={inputRef}
             id="circle-username"
-            autoComplete={signupPhase === "username" ? "username" : "new-password"}
+            autoComplete="off"
             autoCapitalize="none"
             inputMode="text"
             maxLength={30}

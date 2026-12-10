@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { isArchivedBayPost } from "../../lib/post-era";
 import CirclesPanel from "./circles-panel";
+import BaseCampPasswordOffer from "./base-camp-password-offer";
 import InboxPanel from "./inbox-panel";
 import StatsPanel from "./stats-panel";
 import QuizPanel from "./quiz-panel";
@@ -99,6 +100,7 @@ type BriefingRoomGateProps = {
   initialInboxMember?: string;
   initialPanel?: BriefingPanel;
   member: string;
+  signupArrival?: boolean;
 };
 
 type SavedMember = {
@@ -815,6 +817,7 @@ export default function BriefingRoomGate({
   initialInboxMember = "",
   initialPanel = "id-card",
   member,
+  signupArrival = false,
 }: BriefingRoomGateProps) {
   const previewRef = useRef<HTMLDivElement>(null);
   const [resolvedMember, setResolvedMember] = useState(member);
@@ -3033,6 +3036,9 @@ export default function BriefingRoomGate({
     return (
       <div className={styles.gate}>
         {header}
+        {signupArrival && savedMember?.member === member ? (
+          <BaseCampPasswordOffer key={member} member={member} />
+        ) : null}
         <div
           className={`${styles.workspace} ${isOptionsRoom || isComposingPost ? "mt-0" : "mt-10"} grid w-full max-w-4xl gap-6 ${
             isComposingPost || isOptionsRoom
@@ -5264,6 +5270,7 @@ export default function BriefingRoomGate({
                         </span>
                         <input
                           type="password"
+                          autoComplete="off"
                           value={newPassword}
                           onChange={(event) => {
                             setNewPassword(event.target.value.slice(0, 24));
@@ -5278,6 +5285,7 @@ export default function BriefingRoomGate({
                         </span>
                         <input
                           type="password"
+                          autoComplete="off"
                           value={confirmPassword}
                           onChange={(event) => {
                             setConfirmPassword(event.target.value.slice(0, 24));
@@ -5333,6 +5341,7 @@ export default function BriefingRoomGate({
                         </span>
                         <input
                           type="password"
+                          autoComplete="off"
                           value={wildCardAccessKey}
                           onChange={(event) => {
                             setWildCardAccessKey(
@@ -5473,6 +5482,7 @@ export default function BriefingRoomGate({
         {header}
         <form
           onSubmit={unlock}
+          autoComplete="off"
           className={`${styles.accessCard} mt-10 w-full max-w-md border-2 border-[#39ff14] bg-black p-4 shadow-[0_0_18px_rgba(57,255,20,0.18)]`}
           aria-label="Enter briefing room password"
         >
@@ -5485,13 +5495,13 @@ export default function BriefingRoomGate({
           <input
             id="briefing-password"
             type="password"
+            autoComplete="off"
             value={gatePassword}
             onChange={(event) => {
               setGatePassword(event.target.value.slice(0, 24));
               setGateErrorMessage("");
             }}
             className="w-full border border-[#1d7f12] bg-[#001100] px-3 py-3 text-2xl font-black tracking-[0.18em] text-[#39ff14] outline-none focus:ring-2 focus:ring-[#39ff14]"
-            autoFocus
           />
           {gateErrorMessage ? (
             <p className="mt-3 text-xs font-black uppercase tracking-[0.2em] text-[#39ff14]">

@@ -49,7 +49,6 @@ export default function LoginScreen({ account }: LoginScreenProps) {
 
         setMember(data.member);
         setIsLoading(false);
-        window.requestAnimationFrame(() => passwordRef.current?.focus());
       })
       .catch(() => {
         if (isMounted) {
@@ -92,6 +91,7 @@ export default function LoginScreen({ account }: LoginScreenProps) {
         return;
       }
 
+      setPassword("");
       window.localStorage.setItem("bay-space-active-member", memberId);
       window.dispatchEvent(new Event("bay-space-auth"));
       router.push(`/briefing-room?member=${memberId}`);
@@ -130,13 +130,13 @@ export default function LoginScreen({ account }: LoginScreenProps) {
                   <small>member #{member.member}</small>
                 </div>
 
-                <form onSubmit={submitPassword} className={styles.form}>
+                <form onSubmit={submitPassword} autoComplete="off" className={styles.form}>
                   <label htmlFor="member-password">Password</label>
                   <input
                     ref={passwordRef}
                     id="member-password"
                     type="password"
-                    autoComplete="current-password"
+                    autoComplete="off"
                     maxLength={24}
                     value={password}
                     onChange={(event) => {

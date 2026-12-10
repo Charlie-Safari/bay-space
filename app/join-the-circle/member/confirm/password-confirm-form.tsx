@@ -8,7 +8,6 @@ import {
 } from "../../../../lib/bay-space-agreement";
 import { isCrypti } from "../../../../lib/bay-space-roles";
 import { openExternalBrowser } from "../../../components/open-external-browser";
-import { getSignupPasswordStorageKey } from "../../join-circle-form";
 import styles from "./password-confirm-form.module.css";
 
 type PasswordConfirmFormProps = {
@@ -112,12 +111,14 @@ export default function PasswordConfirmForm({
       }
 
       const savedMemberId = data.member.member;
-      window.sessionStorage.removeItem(getSignupPasswordStorageKey(member));
-      window.localStorage.setItem("bay-space-active-member", savedMemberId);
-      window.localStorage.setItem(
-        "bay-space-active-member-roles",
-        data.member.roles,
-      );
+      setConfirmPin("");
+      try {
+        window.sessionStorage.removeItem(`bay-space-signup-password:${member}`);
+        window.localStorage.setItem("bay-space-active-member", savedMemberId);
+        window.localStorage.setItem("bay-space-active-member-roles", data.member.roles);
+      } catch {
+        // The authenticated session cookie is enough to continue.
+      }
       window.dispatchEvent(new Event("bay-space-auth"));
       router.push(`/join-the-circle/member/complete?member=${savedMemberId}`);
     } catch {
@@ -127,14 +128,14 @@ export default function PasswordConfirmForm({
   }
 
   return (
-    <form onSubmit={saveMember} className="mt-8 w-full max-w-md">
+    <form onSubmit={saveMember} autoComplete="off" className="mt-8 w-full max-w-md">
       <div
         className={isWrongPassword ? styles.alert : ""}
         onAnimationEnd={() => setIsWrongPassword(false)}
       >
         <input
           aria-label="Confirm password"
-          autoComplete="new-password"
+          autoComplete="off"
           placeholder="Confirm your password"
           type="password"
           value={confirmPin}
@@ -143,7 +144,6 @@ export default function PasswordConfirmForm({
             setErrorMessage("");
           }}
           className="w-full border border-[#1d7f12] bg-[#001100] px-3 py-3 text-2xl font-black tracking-[0.18em] text-[#39ff14] outline-none placeholder:italic placeholder:text-[#1d7f12] focus:ring-2 focus:ring-[#39ff14]"
-          autoFocus
         />
       </div>
       <a

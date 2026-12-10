@@ -13,6 +13,16 @@ import styles from "./future-home-bar.module.css";
 
 type HomeBarProps = { guestMode?: boolean; mobileOnly?: boolean };
 type IconName = "crypti" | "theory" | "today" | "events" | "polls";
+const tabs: { href: string; label: string; icon: IconName; related?: string[] }[] = [
+  { href: "/facts-on-news", label: "Current Events", icon: "events", related: ["/daily-food", "/news"] },
+  { href: "/today", label: "Now", icon: "today" },
+  { href: "/theories", label: "Conspiracy", icon: "theory" },
+  { href: "/polls", label: "Polls", icon: "polls" },
+];
+
+function isInSection(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 function NavIcon({ name }: { name: IconName }) {
   return (
@@ -92,12 +102,7 @@ function FutureHomeBar() {
 
   const briefingHref = member ? `/briefing-room?member=${encodeURIComponent(member.member)}` : "/briefing-room";
   const cryptiAccess = canAccessCrypti(member);
-  const tabs: { href: string; label: string; icon: IconName; className?: string }[] = [
-    { href: "/theories", label: "Conspiracy", icon: "theory" },
-    { href: "/today", label: "TODAY", icon: "today", className: styles.today },
-    { href: "/facts-on-news", label: "Current Events", icon: "events" },
-    { href: "/polls", label: "Polls", icon: "polls" },
-  ];
+  const inBriefingRoom = isInSection(pathname, "/briefing-room");
 
   function navigate(event: MouseEvent<HTMLAnchorElement>, href: string) {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -133,7 +138,7 @@ function FutureHomeBar() {
         </div>
         <div className={styles.headerLinks}>
           <Link href="/library" aria-current={pathname.startsWith("/library") ? "page" : undefined}>Library</Link>
-          <Link href={briefingHref} aria-current={pathname.startsWith("/briefing-room") ? "page" : undefined}>Briefing Room</Link>
+          <Link href={briefingHref} aria-current={inBriefingRoom ? "page" : undefined}>Briefing Room</Link>
           {member ? (
             <Link href={`/profile/${member.member}`} className={styles.account}>My profile<span aria-hidden="true">↗</span></Link>
           ) : (
@@ -153,10 +158,10 @@ function FutureHomeBar() {
       </div>
       <nav aria-label="Main navigation" className={`${styles.navigation} bay-mobile-navigation`}>
         <div className={styles.slot}>
-          <Link href={briefingHref} aria-label="Bay Space — Briefing Room" aria-current={pathname.startsWith("/briefing-room") ? "page" : undefined} className={`${styles.tab} ${styles.baySpaceTab}`} onClick={(event) => {
+          <Link href={briefingHref} aria-label="Bay Space — Briefing Room" aria-current={inBriefingRoom ? "page" : undefined} className={`${styles.tab} ${styles.baySpaceTab}`} onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
             window.dispatchEvent(new Event("bay-space-minimize-posts"));
-            if (pathname.startsWith("/briefing-room")) {
+            if (inBriefingRoom) {
               event.preventDefault();
               window.dispatchEvent(new Event("bay-space-return-to-briefing-room"));
             }
@@ -165,13 +170,17 @@ function FutureHomeBar() {
             <span>Bay Space</span>
           </Link>
         </div>
-        {tabs.map(tab => (
-          <div className={styles.slot} key={tab.href}>
-            <Link href={tab.href} onClick={event => navigate(event, tab.href)} aria-current={pathname === tab.href || pathname.startsWith(`${tab.href}/`) || (tab.href === "/facts-on-news" && pathname === "/daily-food") ? "page" : undefined} className={`${styles.tab} ${tab.className ?? ""}`}>
-              <NavIcon name={tab.icon} /><span>{tab.label}</span>
-            </Link>
-          </div>
-        ))}
+        {tabs.map(tab => {
+          const active = isInSection(pathname, tab.href) ||
+            tab.related?.some(href => isInSection(pathname, href));
+          return (
+            <div className={styles.slot} key={tab.href}>
+              <Link href={tab.href} onClick={event => navigate(event, tab.href)} aria-current={active ? "page" : undefined} className={styles.tab}>
+                <NavIcon name={tab.icon} /><span>{tab.label}</span>
+              </Link>
+            </div>
+          );
+        })}
       </nav>
     </header>
   );

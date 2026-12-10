@@ -4,6 +4,7 @@ import styles from "./briefing-room.module.css";
 
 type BriefingRoomProps = {
   searchParams: Promise<{
+    arrival?: string;
     inboxMember?: string;
     member?: string;
     panel?: string;
@@ -11,7 +12,7 @@ type BriefingRoomProps = {
 };
 
 export default async function BriefingRoom({ searchParams }: BriefingRoomProps) {
-  const { inboxMember = "", member = "", panel = "" } = await searchParams;
+  const { arrival, inboxMember = "", member = "", panel = "" } = await searchParams;
   const shouldOpenInbox = panel === "inbox" || Boolean(inboxMember.trim());
   const initialPanel = shouldOpenInbox
     ? "inbox"
@@ -28,6 +29,7 @@ export default async function BriefingRoom({ searchParams }: BriefingRoomProps) 
           Your space / Briefing Room
         </p>
         <BriefingRoomGate
+          signupArrival={arrival === "signup" && !panel && !shouldOpenInbox}
           initialInboxMember={inboxMember}
           initialPanel={initialPanel}
           member={member}

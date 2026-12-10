@@ -102,6 +102,7 @@ export default function MemberLookup({
       <div className={styles.welcomeLookup}>
         <form
           onSubmit={submitLookup}
+          autoComplete="off"
           className={`${styles.welcomeForm} ${isBlocked ? styles.shake : ""}`}
           aria-label="Log in with an account name or five-digit account number"
           onAnimationEnd={() => setIsBlocked(false)}
@@ -109,7 +110,7 @@ export default function MemberLookup({
           <input
             ref={inputRef}
             autoCapitalize="none"
-            autoComplete="username"
+            autoComplete="off"
             maxLength={30}
             type="text"
             value={entry}
@@ -138,6 +139,7 @@ export default function MemberLookup({
     <div>
       <form
         onSubmit={submitLookup}
+        autoComplete="off"
         className={`flex items-center justify-center gap-2 font-[Courier_New,Courier,monospace] ${
           isBlocked ? styles.shake : ""
         }`}
@@ -158,7 +160,7 @@ export default function MemberLookup({
         <input
           ref={inputRef}
           autoCapitalize="none"
-          autoComplete="username"
+          autoComplete="off"
           maxLength={30}
           type="text"
           value={entry}

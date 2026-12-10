@@ -56,11 +56,12 @@ export default function PinSetupForm({
   }
 
   return (
-    <form className="mt-8 grid gap-5" onSubmit={(event) => event.preventDefault()}>
+    <form className="mt-8 grid gap-5" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
       <label className="grid gap-2 text-xs font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
         Please chose a password:
         <input
           type="password"
+          autoComplete="off"
           placeholder="Create a Password"
           value={pin}
           onChange={(event) => setPin(event.target.value.slice(0, 24))}
