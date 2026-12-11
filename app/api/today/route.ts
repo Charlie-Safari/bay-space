@@ -1,10 +1,8 @@
 import { countSavedPosts, listPosts, getStorageErrorMessage } from "../../../lib/bay-space-db";
 import { supabaseRequest } from "../../../lib/supabase/server";
-import { getActivityYear, getRecordYear } from "../../../lib/activity-year";
-import { isCryptiPost, getTruthVotePointValue, postFavoritePointTenths, postVisitPointTenths } from "../../../lib/bay-space-scoring";
+import { getTruthVotePointValue, postFavoritePointTenths, postVisitPointTenths } from "../../../lib/bay-space-scoring";
 import { getTodayDateKey } from "../../../lib/today-stories";
-import { isArchivedBayPost } from "../../../lib/post-era";
-import { getFeaturedWeekStart } from "../../../lib/today-featured";
+import { getFeaturedWeekStart, isEligibleFeaturedStory } from "../../../lib/today-featured";
 
 // Timestamped records let yesterday's story win when it receives likes today.
 // Anonymous aggregate views cannot be assigned a day, so they affect the
@@ -16,7 +14,7 @@ export async function GET() {
     const midnight = Date.parse(`${date}T08:00:00Z`);
     const localHour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "2-digit", hourCycle: "h23" }).format(midnight));
     const start = new Date(midnight - localHour * 3600000).toISOString();
-    const posts = (await listPosts()).filter(post => !post.incognito && !isCryptiPost(post) && !isArchivedBayPost(post, now) && ["theory", "daily-food", "top-story"].includes(post.category) && getRecordYear(post.createdAt) === getActivityYear(now) && Date.parse(post.createdAt) <= now.getTime());
+    const posts = (await listPosts()).filter(post => isEligibleFeaturedStory(post, now));
     const ids = new Set(posts.map(post => post.id));
     const favorites = await countSavedPosts([...ids]);
     const dailyPoints: Record<string, number> = {};

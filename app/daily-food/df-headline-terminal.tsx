@@ -4,8 +4,9 @@ import BayRankBadge from "../components/bay-rank-badge";
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { getArchivedPostHref, isArchivedBayPost } from "../../lib/post-era";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { getArchivedPostHref, isArchivedBayPost, isDecember2026 } from "../../lib/post-era";
+import { getPacificDateKey } from "../../lib/pacific-date";
 import CopyPostLinkButton from "../components/copy-post-link-button";
 import BlackLightLink from "../components/black-light-link";
 import FavoriteButton from "../components/favorite-button";
@@ -68,13 +69,6 @@ function getCurrentWeekRange(now = new Date()) {
   return { end, start };
 }
 
-function getCurrentMonthRange(now = new Date()) {
-  return {
-    start: new Date(now.getFullYear(), now.getMonth(), 1),
-    end: new Date(now.getFullYear(), now.getMonth() + 1, 1),
-  };
-}
-
 function formatTimestamp(value: string) {
   return new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",
@@ -132,14 +126,6 @@ function getPostHashId() {
   return postId === window.location.hash ? "" : postId;
 }
 
-function getTopicTagParam() {
-  if (typeof window === "undefined") {
-    return "";
-  }
-
-  return new URLSearchParams(window.location.search).get("tag") ?? "";
-}
-
 function getUrlWithoutTopicTag() {
   const searchParams = new URLSearchParams(window.location.search);
 
@@ -169,14 +155,16 @@ export default function DfHeadlineTerminal({
   referenceQuery,
   unlockedReference,
 }: DfHeadlineTerminalProps) {
-  const today = useMemo(() => startOfDay(new Date()), []);
+  const [now, setNow] = useState(() => new Date());
+  const defaultBrowseMode = isDecember2026(now) ? "month" : "";
   const listRef = useRef<HTMLDivElement>(null);
   const articleHeading = useRef<HTMLHeadingElement>(null);
   const screenHeading = useRef<HTMLHeadingElement>(null);
   const searchParams = useSearchParams();
+  const initialTopicTag = searchParams.get("tag") ?? "";
   const [browseMode, setBrowseMode] = useState<BrowseMode>(() => {
-    if (unlockedReference || getPostHashId() || getTopicTagParam()) return "all";
-    return searchParams.get("section") === "this-week" ? "week" : "";
+    if (unlockedReference || initialTopicTag) return "all";
+    return searchParams.get("section") === "this-week" ? "week" : defaultBrowseMode;
   });
   const [posts, setPosts] = useState<BayPost[]>([]);
   const [hasSyncedPosts, setHasSyncedPosts] = useState(false);
@@ -187,8 +175,8 @@ export default function DfHeadlineTerminal({
   >({});
   const [sortMode, setSortMode] = useState<SortMode>(browseMode === "week" ? "date" : "attention");
   const [expandedPostId, setExpandedPostId] = useState("");
-  const [hashPostId, setHashPostId] = useState(getPostHashId);
-  const [selectedTopicTag, setSelectedTopicTag] = useState(getTopicTagParam);
+  const [hashPostId, setHashPostId] = useState("");
+  const [selectedTopicTag, setSelectedTopicTag] = useState(initialTopicTag);
   const [activeMember, setActiveMember] = useState<SavedMember | null>();
   const readerId = activeMember === undefined ? undefined : activeMember?.member ?? null;
   const [readVisit, setReadVisit] = useState<{ postId: string; readBy: string | null }>();
@@ -242,7 +230,6 @@ export default function DfHeadlineTerminal({
 
   useEffect(() => {
     function syncPosts() {
-      if (!unlockedReference) void redirectArchivedPostLink("daily-food", getPostHashId());
       getBayPostsByCategory("daily-food", unlockedReference ? "all" : "active").then((nextPosts) => {
         const reference = normalizeLookupText(unlockedReference);
         const archivedReference = reference ? nextPosts.find((post) =>
@@ -328,16 +315,22 @@ export default function DfHeadlineTerminal({
 
   useEffect(() => {
     function syncPostHash() {
-      void redirectArchivedPostLink("daily-food", getPostHashId());
-      setHashPostId(getPostHashId());
+      const postId = getPostHashId();
+      if (postId) {
+        if (!unlockedReference) void redirectArchivedPostLink("daily-food", postId);
+        setBrowseMode("all");
+      }
+      setHashPostId(postId);
     }
 
+    const frame = window.requestAnimationFrame(syncPostHash);
     window.addEventListener("hashchange", syncPostHash);
 
     return () => {
+      window.cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", syncPostHash);
     };
-  }, []);
+  }, [unlockedReference]);
 
   useEffect(() => {
     if (!displayedPostId || readerId === undefined) {
@@ -386,7 +379,7 @@ export default function DfHeadlineTerminal({
       const publicPosts = posts.filter((post) => !post.incognito);
 
       if (browseMode === "week") {
-        const { end, start } = getCurrentWeekRange(today);
+        const { end, start } = getCurrentWeekRange(now);
         return sortPosts(
           publicPosts
           .filter((post) => {
@@ -397,12 +390,13 @@ export default function DfHeadlineTerminal({
       }
 
       if (browseMode === "month") {
-        const { end, start } = getCurrentMonthRange(today);
+        const monthKey = getPacificDateKey(now).slice(0, 7);
         return sortPosts(
           publicPosts
           .filter((post) => {
             const createdAt = new Date(post.createdAt);
-            return createdAt >= start && createdAt < end;
+            return Number.isFinite(createdAt.getTime()) &&
+              getPacificDateKey(createdAt).slice(0, 7) === monthKey;
           }),
         );
       }
@@ -685,6 +679,7 @@ export default function DfHeadlineTerminal({
             : "Bay Space / Current Events";
 
   function openBrowseMode(mode: Exclude<BrowseMode, "" | "all">) {
+    setNow(new Date());
     setBrowseMode(mode);
     if (mode === "week") setSortMode("date");
     setExpandedPostId("");
@@ -696,8 +691,8 @@ export default function DfHeadlineTerminal({
     window.history.replaceState(null, "", window.location.pathname);
   }
 
-  function returnToMainScreen() {
-    setBrowseMode("");
+  function resetBrowseMode(mode: BrowseMode) {
+    setBrowseMode(mode);
     setExpandedPostId("");
     setHashPostId("");
     setSelectedTopicTag("");
@@ -708,7 +703,11 @@ export default function DfHeadlineTerminal({
     window.history.replaceState(null, "", window.location.pathname);
   }
 
-  const resetFromHeader = useEffectEvent(returnToMainScreen);
+  const resetFromHeader = useEffectEvent(() => {
+    const date = new Date();
+    setNow(date);
+    resetBrowseMode(isDecember2026(date) ? "month" : "");
+  });
   useEffect(() => {
     function reset() {
       resetFromHeader();
@@ -731,7 +730,7 @@ export default function DfHeadlineTerminal({
       return;
     }
 
-    returnToMainScreen();
+    resetBrowseMode("");
   }
 
   const hasActiveFeed =

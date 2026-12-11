@@ -65,11 +65,12 @@ export async function GET(request: Request) {
     const posts = await listPosts(category, {
       includeCommentCounts: searchParams.get("include") === "engagement",
     });
+    const now = new Date();
     const visiblePosts = posts.filter(
       (post) =>
         canReadCategory(member, post.category) &&
         (hasCryptiAccess || post.meta?.cryptiPost !== "true") &&
-        matchesPostScope(post, scope),
+        matchesPostScope(post, scope, now),
     );
 
     return Response.json({ posts: visiblePosts });

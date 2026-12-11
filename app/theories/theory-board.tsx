@@ -46,6 +46,7 @@ import {
   getPostTopicTagSearchText,
 } from "../../lib/bay-space-tags";
 import { getPacificDateKey } from "../../lib/pacific-date";
+import { isDecember2026 } from "../../lib/post-era";
 import MonthlyIcebergMap from "./monthly-iceberg-map";
 import IcebergReflections from "./iceberg-reflections";
 import { rememberConspiracyOpen } from "./iceberg-reading";
@@ -207,7 +208,7 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
 }) {
   const screenHeading = useRef<HTMLHeadingElement>(null);
   const [browseMode, setBrowseMode] = useState<BrowseMode>(() =>
-    showKnowSomething ? "category" : getPostHashId() || getTopicTagParam() ? "all" : showThisMonth ? "month" : "",
+    showKnowSomething ? "category" : showThisMonth ? "month" : "",
   );
   const [sortMode, setSortMode] = useState<SortMode>("date");
   const [query, setQuery] = useState("");
@@ -218,8 +219,8 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
   const [favoritePostCounts, setFavoritePostCounts] = useState<
     Record<string, number>
   >({});
-  const [openPostId, setOpenPostId] = useState(getPostHashId);
-  const [selectedTopicTag, setSelectedTopicTag] = useState(getTopicTagParam);
+  const [openPostId, setOpenPostId] = useState("");
+  const [selectedTopicTag, setSelectedTopicTag] = useState("");
   const [activeMember, setActiveMember] = useState<SavedMember | null>();
   const readerId = activeMember === undefined ? undefined : activeMember?.member ?? null;
   const [readVisit, setReadVisit] = useState<{ postId: string; readBy: string | null }>();
@@ -229,7 +230,6 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
 
   useEffect(() => {
     function syncPosts() {
-      void redirectArchivedPostLink("theory", getPostHashId());
       getBayPostsByCategory("theory").then((savedPosts) => {
         setPosts(
           savedPosts.filter((post) => !post.incognito && !isCryptiPost(post)),
@@ -309,20 +309,21 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
 
       setSelectedTopicTag(topicTag);
 
-      if (postId) {
-        const isDropBox = new URLSearchParams(window.location.search).get("section") === "know-something";
-        setBrowseMode(isDropBox ? "category" : "all");
-        if (isDropBox) setSelectedTheoryCategory(knowSomethingCategory);
+      if (postId || (topicTag && !showKnowSomething)) {
+        setBrowseMode(showKnowSomething ? "category" : "all");
+        if (showKnowSomething) setSelectedTheoryCategory(knowSomethingCategory);
         setOpenPostId(postId);
       }
     }
 
+    const initialFrame = window.requestAnimationFrame(syncPostHash);
     window.addEventListener("hashchange", syncPostHash);
 
     return () => {
+      window.cancelAnimationFrame(initialFrame);
       window.removeEventListener("hashchange", syncPostHash);
     };
-  }, []);
+  }, [showKnowSomething]);
 
   useEffect(() => {
     if (!openPostId) {
@@ -616,8 +617,8 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
           ? "Conspiracy / Circles"
         : "Bay Space / Conspiracy";
 
-  function returnToMainScreen() {
-    setBrowseMode("");
+  function resetBrowseMode(mode: "" | "month") {
+    setBrowseMode(mode);
     setSelectedTheoryCategory("");
     setSelectedTopicTag("");
     setOpenPostId("");
@@ -627,7 +628,7 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
     window.history.replaceState(null, "", window.location.pathname);
   }
 
-  const resetFromHeader = useEffectEvent(returnToMainScreen);
+  const resetFromHeader = useEffectEvent(() => resetBrowseMode(isDecember2026() ? "month" : ""));
   useEffect(() => {
     function reset() {
       resetFromHeader();
@@ -651,7 +652,7 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
       return;
     }
 
-    returnToMainScreen();
+    resetBrowseMode("");
   }
 
   return (

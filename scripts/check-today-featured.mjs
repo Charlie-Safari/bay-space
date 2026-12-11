@@ -24,6 +24,31 @@ assert.equal(featured.selectFeaturedStories([old,weekly],now,{old:999,weekly:1},
 assert.equal(featured.selectFeaturedStories([weekly,fresh],now,{weekly:999})[1].post.id,'fresh','New story wins daily slot without engagement');
 assert.equal(featured.selectFeaturedStories([{...fresh,incognito:true},post('crypti',fresh.createdAt,'theory',{cryptiPost:'true'})],now)[1].post,null);
 assert.equal(featured.selectFeaturedStories([post('news',fresh.createdAt,'top-story')],now)[0].post.id,'news','News belongs to Current Events card');
+const decemberNow = new Date('2026-12-10T12:00:00-08:00');
+const decemberEvents = post('december-events','2026-12-01T08:00:00Z','daily-food');
+const decemberTheory = post('december-theory','2026-12-02T10:00:00-08:00');
+const decemberRunnerUp = post('december-runner-up','2026-12-03T10:00:00-08:00');
+const novemberTheory = post('november-theory','2026-12-01T07:59:59Z');
+const decemberPrivate = { ...post('december-private', decemberTheory.createdAt), incognito: true };
+const decemberCrypti = post('december-crypti', decemberTheory.createdAt, 'theory', {cryptiPost:'true'});
+const decemberFuture = post('december-future','2026-12-10T13:00:00-08:00');
+const decemberLibrary = post('december-library', decemberTheory.createdAt, 'library-submission');
+const decemberPosts = [decemberEvents, decemberTheory, decemberRunnerUp, novemberTheory, decemberPrivate, decemberCrypti, decemberFuture, decemberLibrary];
+assert.equal(decemberPosts.filter(post => featured.isEligibleFeaturedStory(post, decemberNow)).map(post => post.id).join(','),
+  'december-events,december-theory,december-runner-up', 'Today only sends eligible December posts');
+result = featured.selectFeaturedStories(decemberPosts, decemberNow, {'december-theory':5,'november-theory':1000});
+assert.equal(result[0].post.id,'december-events');
+assert.equal(result[1].post.id,'december-theory');
+assert.equal(result[1].selection,'month','Quiet December weeks show the month’s highest-scoring post');
+const decemberWeekly = post('december-weekly','2026-12-07T13:00:00-08:00');
+result = featured.selectFeaturedStories([...decemberPosts, decemberWeekly], decemberNow, {'december-theory':5});
+assert.equal(result[1].post.id,'december-weekly','A weekly candidate still takes priority');
+result = featured.selectFeaturedStories([...decemberPosts, decemberWeekly], decemberNow, {}, {'december-theory':20});
+assert.equal(result[1].post.id,'december-theory','A December post with new activity today can win the daily pick');
+assert.equal(result[1].selection,'today');
+result = featured.selectFeaturedStories(decemberPosts, new Date('2027-01-01T08:00:00Z'), {}, {'december-theory':20});
+assert.ok(result.every(({ post }) => post === null), 'December stories leave Today at Pacific New Year');
+assert.ok(featured.selectFeaturedStories([old], now).every(({ post }) => post === null), 'Monthly fallback is limited to December 2026');
 assert.equal(featured.getFeaturedWeekStart(new Date('2027-03-14T23:59:30-07:00')),'2027-03-08','Sunday stays in calendar week through midnight');
 assert.equal(featured.getFeaturedWeekStart(new Date('2027-03-15T00:00:00-07:00')),'2027-03-15');
 const poll={id:'poll',createdAt:weekly.createdAt,opensAt:weekly.createdAt,status:'settled',totalVotes:10,todayVotes:0,weekVotes:10};
@@ -33,4 +58,4 @@ assert.equal(featured.selectFeaturedPoll([{...poll,status:'cancelled'}],now),nul
 assert.equal(years.getActivityYear(new Date('2027-01-01T07:59:59Z')),2026); assert.equal(years.getActivityYear(new Date('2027-01-01T08:00:00Z')),2027);
 assert.equal(years.parseActivityYear('2026',now),2026); assert.equal(years.parseActivityYear('2099',now),null);
 assert.equal(era.isArchivedBayPost(weekly,new Date('2028-01-01T08:00:00Z')),true); assert.equal(era.isArchivedBayPost({...weekly,meta:{cryptiPost:'true'}},new Date('2028-01-01T08:00:00Z')),false);
-console.log('Today featured passed: three sections, daily activity vs weekly score, old stories getting new likes, empty states, privacy, Pacific week/year boundaries.');
+console.log('Today featured passed: three sections, daily and weekly priority, December fallback and privacy, Pacific week/year boundaries.');

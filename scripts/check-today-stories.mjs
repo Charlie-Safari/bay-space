@@ -39,7 +39,7 @@ assert.equal(today.isTodayPost(post("future", "2027-03-14T18:00:00-07:00"), now)
 assert.equal(today.isTodayPost(post("crypti", undefined, { cryptiPost: "true" }), now), false);
 assert.equal(today.isTodayPost({ ...post("private"), incognito: true }, now), false, "Code-only incognito headlines never appear on TODAY");
 assert.equal(today.isTodayPost(post("library", undefined, {}, "library-submission"), now), false);
-assert.equal(today.isTodayPost(post("archived", "2026-12-10T10:00:00-08:00"), new Date("2026-12-10T12:00:00-08:00")), false, "2026 archive never repopulates Today");
+assert.equal(today.isTodayPost(post("december", "2026-12-10T10:00:00-08:00"), new Date("2026-12-10T12:00:00-08:00")), true, "December stories are current during December 2026");
 assert.equal(today.isTodayPost(post("invalid", "invalid"), now), false);
 
 const candidate = post("candidate", undefined, { postVisits: "4", shareLinkClicks: "2", commentCount: "3", ticketVotes: "1", truthVoteCount: "2" });

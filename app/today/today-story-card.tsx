@@ -1,23 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { BayPost } from "../../lib/bay-space-types";
 import { getPostTopicTags } from "../../lib/bay-space-tags";
-import { getTodayPostHref, type TodayCategory } from "../../lib/today-stories";
+import type { FeaturedStory } from "../../lib/today-featured";
+import { getTodayPostHref } from "../../lib/today-stories";
 import aboveWaterline from "../../public/brand/current-events-mountain.png";
 import belowSurface from "../../public/brand/conspiracy-below-surface.webp";
 import styles from "./today-story-card.module.css";
 
-type TodayStoryCardProps = {
-  post: BayPost | null;
-  category: TodayCategory;
-  interactions: number;
-  selection: "today" | "week";
-};
-
-export default function TodayStoryCard({ post, category, interactions, selection }: TodayStoryCardProps) {
+export default function TodayStoryCard({ post, category, interactions, selection }: FeaturedStory) {
   const isConspiracy = category.channel === "Conspiracy";
   const tags = post ? getPostTopicTags(post).slice(0, 3) : [];
   const points = Number.isFinite(interactions) ? Math.max(0, interactions) : 0;
+  const selectionLabel = selection === "week" ? " · This week’s leader" :
+    selection === "month" ? " · December standout" : "";
 
   return (
     <Link
@@ -42,7 +37,7 @@ export default function TodayStoryCard({ post, category, interactions, selection
         <h3>{post?.title ?? "(STAY TUNED)"}</h3>
         {tags.length ? <ul className={styles.tags} aria-label="Story topics">{tags.map((tag, index) => <li key={`${tag}-${index}`}>{tag}</li>)}</ul> : null}
         <div className={styles.footer}>
-          <span>{post ? `${points.toLocaleString("en-US")} points${selection === "week" ? " · This week’s leader" : ""}` : "Awaiting a story"}</span>
+          <span>{post ? `${points.toLocaleString("en-US")} points${selectionLabel}` : "Awaiting a story"}</span>
           <span className={styles.readStory}>{post ? "Read story" : "Explore category"} <span aria-hidden="true">↗</span></span>
         </div>
       </div>

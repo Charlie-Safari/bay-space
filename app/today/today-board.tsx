@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { BayPost } from "../../lib/bay-space-types";
+import { isDecember2026 } from "../../lib/post-era";
 import { getNextTodayMidnight, getTodayDateKey, todayTimeZone } from "../../lib/today-stories";
 import { selectFeaturedStories } from "../../lib/today-featured";
 import { postStoreEvent } from "../components/post-store";
@@ -89,7 +90,10 @@ export function TodayView({ posts, favoriteCounts, dailyPoints = {}, weeklyPoint
         <div><p className={styles.eyebrow}>The daily view</p><h2>Across Bay Space.</h2></div>
         {state === "ready" ? <span className={styles.liveStatus}>3 featured picks</span> : null}
       </div>
-      <p className={styles.method}>Today’s new stories and recorded engagement come first. On quiet days, the week’s highest-scoring story holds the spot. Pacific time.</p>
+      <p className={styles.method}>
+        Today’s new stories and recorded engagement come first. On quiet days, the week’s highest-scoring story holds the spot.
+        {now && isDecember2026(now) ? " If the week is quiet too, a December standout fills in." : ""} Pacific time.
+      </p>
       {state === "loading" ? <div className={styles.status} role="status"><span className={styles.loadingOrb} aria-hidden="true" />Finding today’s stories…</div> : null}
       {state === "error" ? <div className={styles.status} role="alert"><h3>Today’s stories couldn’t load.</h3><p>Please try again in a moment.</p><button type="button" onClick={onRetry}>Try again</button></div> : null}
       {state === "ready" ? (

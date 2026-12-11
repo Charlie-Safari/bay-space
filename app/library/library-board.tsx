@@ -20,7 +20,7 @@ import { recordPostVisit } from "../components/post-visit-client";
 import { isBayoClub } from "../../lib/bay-space-roles";
 import ActivityYearSwitch from "../components/activity-year-switch";
 import { getRecordYear } from "../../lib/activity-year";
-import { getArchivedPostHref, isArchivedBayPost } from "../../lib/post-era";
+import { getArchivedPostHref, isArchivedBayPost, matchesPostArchiveYear } from "../../lib/post-era";
 import {
   formatPointTenths,
   getBaySpacePostPointTenths,
@@ -281,7 +281,7 @@ export default function LibraryBoard({ initialYear }: { initialYear?: number }) 
     return posts
       .filter((post) => {
         if (archiveView) {
-          return isArchivedBayPost(post) && getRecordYear(post.createdAt) === archiveYear && !post.incognito &&
+          return matchesPostArchiveYear(post, archiveYear) && !post.incognito &&
             (!normalizedQuery || getLibrarySearchText(post).includes(normalizedQuery));
         }
 
@@ -301,7 +301,7 @@ export default function LibraryBoard({ initialYear }: { initialYear?: number }) 
       );
   }, [posts, query, archiveView, archiveYear]);
 
-  const archiveCount = posts.filter((post) => isArchivedBayPost(post) && getRecordYear(post.createdAt) === archiveYear && !post.incognito).length;
+  const archiveCount = posts.filter((post) => matchesPostArchiveYear(post, archiveYear) && !post.incognito).length;
 
   return (
     <div className="mt-10 grid max-w-3xl gap-5">
