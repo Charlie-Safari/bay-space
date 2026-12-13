@@ -78,3 +78,17 @@ assert.equal(parse(formatThiagoDraft(JSON.stringify(one), "quiz-question")).kind
 assert.throws(() => formatThiagoDraft(JSON.stringify(one), "quiz"), /36 questions/);
 assert.throws(() => formatThiagoDraft(JSON.stringify({ ...one, correctIndex: 2 }), "quiz-question"), /correct answer/);
 console.log("PASS: explicit weekly format modes, answer-index validation, no invented source IDs.");
+const extra = { ...one, bonus: true };
+assert.equal(parse(formatThiagoDraft(JSON.stringify(extra), 'quiz-question')).bonus, true);
+assert.equal(parse(formatThiagoDraft(JSON.stringify(one), 'quiz-question')).bonus, false);
+assert.throws(() => parse(JSON.stringify({ ...one, bonus: 'true' })), /true or false/);
+assert.throws(() => parse(JSON.stringify({ ...one, explanation: '   ' })), /explain/);
+const withBonus = { ...quiz, bonusQuestion: question };
+const formatted = parse(formatThiagoDraft(JSON.stringify(withBonus), 'quiz')).draft;
+assert.equal(formatted.questions.length, 36);
+assert.equal(formatted.bonusQuestion.explanation, question.explanation);
+assert.equal(formatted.bonusQuestion.postId, question.postId);
+assert.throws(() => parse(JSON.stringify({ ...quiz, bonusQuestion: [question, question] })), /Bonus question/);
+assert.throws(() => parse(JSON.stringify({ ...quiz, bonusQuestion: { ...one, postId: 'missing' } })), /Current Events article/);
+assert.throws(() => parse(JSON.stringify({ ...quiz, questions: [...quiz.questions, extra] })), /36 questions/);
+console.log('PASS: optional bonus in single and batch formats, explanation and bonus source validation.');

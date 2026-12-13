@@ -24,6 +24,8 @@
 
 .content {
   position: relative;
+  max-width: 58rem;
+  padding-block: clamp(1.25rem, 4vw, 3rem) calc(7rem + env(safe-area-inset-bottom, 0px));
 }
 
 .breadcrumb {
@@ -67,6 +69,199 @@
   text-shadow: 0 0 1.5rem rgba(114, 193, 106, 0.28) !important;
 }
 
+.identityBar {
+  width: 100%;
+  min-width: 0;
+  scroll-margin-top: 1rem;
+  border: 1px solid rgb(133 246 223 / 29%);
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at top, rgb(0 255 204 / 10%), transparent 70%), rgb(2 17 26 / 62%);
+  color: var(--briefing-soft);
+  box-shadow: inset 0 1px rgb(218 251 255 / 7%);
+}
+
+.identitySummary {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 3fr) 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.identitySummary::-webkit-details-marker,
+.idCard summary::-webkit-details-marker {
+  display: none;
+}
+
+.identityRank,
+.identityName {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+.identityRank {
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-align: left;
+}
+
+.identitySummary small,
+.progressHeading {
+  color: var(--briefing-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.identityName strong {
+  font-size: clamp(1.25rem, 4.5vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.identityName small {
+  color: var(--briefing-signal);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.progressToggle,
+.progressAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid rgb(110 252 214 / 35%);
+  border-radius: 0.75rem;
+  background: rgb(0 255 204 / 7%);
+  color: var(--bay-mint, var(--briefing-soft));
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.progressToggle {
+  justify-self: end;
+}
+
+.progressToggle::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.identityBar[open] .progressToggle::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.identityBar[open] .progressToggle,
+.identitySummary:hover .progressToggle {
+  background: rgb(0 255 204 / 16%);
+  color: var(--briefing-signal);
+}
+
+.progressBody {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border-top: 1px solid var(--bay-border, #31512b);
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.progressBody .progressAction {
+  justify-self: start;
+}
+
+.progressOverview,
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.progressOverview {
+  justify-content: space-between;
+}
+
+.progressOverview strong,
+.progressList strong[data-met="true"] {
+  color: var(--briefing-signal);
+}
+
+.progressList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1.5rem;
+}
+
+.progressList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--bay-border, #31512b);
+  overflow-wrap: anywhere;
+}
+
+.progressList strong {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.headerActions > button {
+  min-height: 2.75rem;
+}
+
+.headerActions .postingLock {
+  flex-basis: 100%;
+}
+
+@media (max-width: 720px) {
+  .identitySummary {
+    grid-template-columns: 1fr auto;
+    padding: 0.85rem;
+  }
+
+  .identityName {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .progressList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .headerActions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+  }
+
+  .headerActions .dailySpinIcon {
+    grid-row: 1 / 3;
+  }
+
+  .headerActions .postingLock {
+    grid-column: 1 / -1;
+  }
+}
+
 .workspace {
   align-items: start;
 }
@@ -97,8 +292,7 @@
 }
 
 .optionsRail button,
-.optionsRail a,
-.optionsRail summary {
+.optionsRail a {
   border-color: rgba(114, 193, 106, 0.23) !important;
   border-radius: 0.72rem;
   background: rgba(7, 18, 8, 0.64) !important;
@@ -111,8 +305,7 @@
 }
 
 .optionsRail button:hover,
-.optionsRail a:hover,
-.optionsRail summary:hover {
+.optionsRail a:hover {
   border-color: rgba(144, 213, 135, 0.7) !important;
   background: rgba(114, 193, 106, 0.13) !important;
   color: #e4f0e1 !important;
@@ -237,12 +430,23 @@
   pointer-events: none;
 }
 
-button.exchangeCard:hover {
+button.exchangeCard:hover,
+.idCard summary:hover {
   border-color: rgba(144, 213, 135, 0.78) !important;
   background:
     radial-gradient(circle at 86% 28%, rgba(114, 193, 106, 0.28), transparent 7rem),
     linear-gradient(135deg, rgba(114, 193, 106, 0.2), rgba(7, 18, 8, 0.84)) !important;
   transform: translateY(-0.15rem);
+}
+
+.idCard summary {
+  margin-bottom: 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.idCard[open] .exchangeArrow {
+  transform: rotate(180deg);
 }
 
 .exchangeEyebrow {
@@ -379,17 +583,6 @@ button.exchangeCard:hover {
   white-space: nowrap;
 }
 
-.rankBar {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-bottom: 0;
-}
-
-.rankBar :is(small, strong) {
-  overflow: visible;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
 .balanceBar small {
   color: var(--briefing-muted);
   font-size: 0.58rem;
@@ -406,8 +599,10 @@ button.exchangeCard:hover {
 }
 
 .exchangeBalances {
+  grid-column: 1 / -1;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(0.25rem, 1vw, 0.45rem);
+  margin: 0.85rem 0 0;
   padding: clamp(0.4rem, 1.5vw, 0.7rem);
 }
 
@@ -427,6 +622,12 @@ button.exchangeCard:hover {
   letter-spacing: normal;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 370px) {
+  .exchangeBalances {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .dailySpinIcon {
@@ -574,8 +775,7 @@ button.exchangeCard:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .optionsRail button,
-  .optionsRail a,
-  .optionsRail summary {
+  .optionsRail a {
     transition: none !important;
   }
 }

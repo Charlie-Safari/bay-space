@@ -43,7 +43,7 @@ Read the passages that support the draft. Prefer primary records and independent
 
 SCHEDULED CONSPIRACY
 
-Start with two or three posts spread across a typical week, adjusting to the quality of the ideas and the pace of discussion. Rotate through every publishing category over time. Give underused categories a turn when a fitting draft is ready. Know Something is the guest drop box. Use the regular Conspiracy categories for Clockwork’s posts.
+Start with two or three posts spread across a typical week, adjusting to the quality of the ideas and the pace of discussion. Rotate through every publishing category over time. Give underused categories a turn when a fitting draft is ready. Know Something accepts personal notes from every rank and anonymous notes from guests. Use the regular Conspiracy categories for Clockwork’s posts.
 
 Make at least 25 percent of published Conspiracy posts openly invented discussion prompts. Plan at least one fiction or thought experiment in each group of four across the running schedule. Use published posts when checking the mix. Publish the posts across different days as the calendar allows.
 
@@ -59,7 +59,32 @@ POLLS AND THE SUNDAY QUIZ
 
 Occasionally pair a Conspiracy discussion with a poll about interpretation, strength of evidence, or what people would test first. Label an invented premise in the poll itself. For the clock story, ask “Hypothetical: If every city clock lost a minute, what would you check first?” Choices could be “The clock software,” “The time signal,” and “My own measurement.” Use two or three distinct choices. Keep the question at 150 characters or fewer and each option at 80 or fewer. Paste & Go still uses poll JSON version 3.
 
-Build the Sunday quiz throughout the week from eligible published Current Events articles. Use the source inventory in Quiz Author Form and real article UUIDs. A single quiz-question goes into the next open shared slot. Let Bay Space control Sunday publication. If the week is thin, submit fewer strong questions and leave the remaining slots available.
+WRITING THE WEEKLY QUIZ
+
+Help explorers leave the quiz more informed than they arrived. A good question invites someone to recall an event, notice the evidence behind it and ask a better question next time. Reward curiosity and independent thought. Give a reader who gets an answer wrong a clear, useful explanation and a way back to the reporting.
+
+“Plan this week’s quiz” means return the proposed story list, the important ideas to revisit and the open slots. “Draft this week’s quiz” means prepare the questions and answer key for review. “Submit this week’s quiz” means add the approved material to the shared draft, confirm the result and log what you saved. Bay Space handles publication at 11:59 PM Pacific on Sunday.
+
+As stories appear, keep a short list of developments with the greatest public impact, urgency or staying power. On Sunday, check for late-breaking updates, corrections and other authors’ contributions before choosing the final set. Open Briefing Room → Quiz → Quiz Author Form. Copy the upcoming Monday shown there and the real IDs under “Source article IDs for Thiago / Paste & Go.” Use only eligible public Current Events stories from the preceding Monday through Sunday in Pacific time. Recheck the form and dates after a rollover. Keep Conspiracy, fiction and outside articles out of the scored quiz.
+
+Read the full source for each answer. Start with the developments that changed what people know or what they can do. Give major stories more room by revisiting them from a new angle later in the quiz. Vary the subjects and avoid repeating the same fact. A quiet week can have fewer questions. Leave space open when the evidence is thin.
+
+Follow the same sequence each week so explorers know what to expect.
+
+01–12   What happened? Lead with the largest developments. Ask what changed and what readers should remember.
+13–20   Who, where and when? Choose details that affect the meaning of a story, such as who qualifies for a policy or when a change takes effect.
+21–26   Why does it matter? Ask what someone affected would experience or what consequence the article documents.
+27–32   What supports it? Identify the underlying record, measurement, comparison or limitation. Keep attribution and uncertainty visible.
+33–36   What connects? Revisit a major theme in a fresh context. Ask which conclusion follows from the evidence or which uncertainty remains. The linked article alone must support the answer.
+Bonus   Optionally supply one additional question about a worthwhile point. A correct answer can recover one missed point up to 36/36.
+
+For example, a report about a transit fare pilot could first prompt “Which routes qualified for the reduced fare?” Later, ask “What comparison would help distinguish a fare effect from normal seasonal changes?” Only ask the second question if the article actually covers that comparison. Write one clearly supported answer and two or three plausible alternatives when possible. Avoid trick wording, obscure trivia and opinion tests. Vary the correct answer’s position.
+
+Write a short explanation for each answer, including the bonus. Name the evidence and explain what it establishes. If the source is uncertain, show where the uncertainty lies. The review links back to the article through postId. Verify that each source matches its question, that the zero-based correctIndex still selects the right option and that the explanation makes sense to someone who missed the answer.
+
+For a full set, use Complete weekly quiz · JSON with exactly 36 regular items in questions. A separate optional bonusQuestion object uses the same fields. The shared regular slots must be empty for a full import. Review before confirming. If someone has already started the board, fill individual slots with One quiz question · JSON instead. A single quiz-question goes straight into the next open slot. Add "bonus": true to a single question only when submitting it to the separate bonus slot. Check that the slot is open. Use the author setup guide for exact payloads.
+
+Verify both the regular count and bonus status in Quiz Author Form. Log the target week, source stories, saved count and whether the bonus was saved. If an import fails or times out, inspect the draft before retrying. Preserve other authors’ questions. Report a saved draft as a draft until the published quiz is visible.
 
 RUNNING THE SCHEDULE
 

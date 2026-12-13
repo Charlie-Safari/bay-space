@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { isArchivedBayPost } from "../../lib/post-era";
 import CirclesPanel from "./circles-panel";
+import BriefingIdentity from "./briefing-identity";
 import BaseCampPasswordOffer from "./base-camp-password-offer";
 import InboxPanel from "./inbox-panel";
 import StatsPanel from "./stats-panel";
@@ -54,14 +55,10 @@ import {
   getBayRankLevel,
   getCryptiRankLabel,
   getNextPromotionProgress,
-  getNextBayPointRank,
   graduationMilestonePoints,
   graduationTokenCost,
 } from "../../lib/bay-space-ranks";
-import {
-  getParticipationChecklist,
-  type RankParticipation,
-} from "../../lib/bay-space-promotion";
+import type { RankParticipation } from "../../lib/bay-space-promotion";
 import type {
   BayRank,
   BayoCardId,
@@ -79,7 +76,7 @@ import {
   dailyFoodCategories,
   defaultDailyFoodCategory,
 } from "../../lib/daily-food-categories";
-import { theoryCategories } from "../../lib/theory-categories";
+import { isKnowSomethingPost, knowSomethingArchiveHref, theoryCategories } from "../../lib/theory-categories";
 import { parseThiagoV3, type ThiagoIntake } from "../../lib/thiago-v3-intake";
 import {
   baySpaceAgreementHref,
@@ -1016,11 +1013,6 @@ export default function BriefingRoomGate({
   const promotionProgress = savedMember
     ? getNextPromotionProgress(savedMember.lifetimePoints ?? 0, savedMember)
     : null;
-  const nextBayRank = savedMember ? getNextBayPointRank(savedMember.rank) : null;
-  const participationChecklist = nextBayRank && savedMember?.rankParticipation
-    ? getParticipationChecklist(nextBayRank.id, savedMember.rankParticipation)
-    : null;
-  const remainingGraduationTokens = Math.max(0, graduationTokenCost - (savedMember?.bayoTokens ?? 0));
   const openDrafts = [
     ...minimizedDrafts,
     ...(isPostOpen && activeDraftId
@@ -1206,6 +1198,16 @@ export default function BriefingRoomGate({
     setActiveDraftId(null);
     setIsPostOpen(false);
   }, [resolvedMember]);
+
+  // Exchange unmounts the header. Reveal Progress once the identity bar is back.
+  const revealProgress = useRef(false);
+  const attachIdentityBar = useCallback((bar: HTMLDetailsElement | null) => {
+    if (!bar || !revealProgress.current) return;
+    revealProgress.current = false;
+    bar.open = true;
+    bar.querySelector("summary")?.focus({ preventScroll: true });
+    bar.scrollIntoView({ block: "start" });
+  }, []);
 
   const returnToBriefingRoom = useCallback(() => {
     setActivePanel("id-card");
@@ -2071,11 +2073,11 @@ export default function BriefingRoomGate({
       if (structured.kind === "quiz-question") {
         setIsThiagoPublishing(true);
         try {
-          const response = await fetch("/api/quiz/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "append", question: structured.question }) });
+          const response = await fetch("/api/quiz/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "append", question: structured.question, bonus: structured.bonus }) });
           const body = await response.json() as { message?: string; position?: number };
           if (!response.ok) throw new Error(body.message ?? "Unable to add quiz question.");
           setLazyBankInput(""); setLazyBankError("");
-          setLazyResponse(`Thiago: question ${body.position} submitted to the shared quiz draft.`);
+          setLazyResponse(structured.bonus ? "Bonus question submitted to the shared quiz draft." : `Question ${body.position} submitted to the shared quiz draft.`);
           setLazyMode("chat"); setActivePanel("quiz");
         } catch (cause) { setLazyBankError(cause instanceof Error ? cause.message : "Unable to add quiz question."); }
         finally { setIsThiagoPublishing(false); }
@@ -2865,7 +2867,7 @@ export default function BriefingRoomGate({
     }
 
     if (post.category === "theory") {
-      return `/theories#post-${post.id}`;
+      return `${isKnowSomethingPost(post) ? knowSomethingArchiveHref : "/theories"}#post-${post.id}`;
     }
 
     return `/library#library-${post.id}`;
@@ -2924,8 +2926,17 @@ export default function BriefingRoomGate({
         <h1 className={`${styles.gateTitle} font-mono text-4xl font-black uppercase sm:text-6xl`}>
           briefing room
         </h1>
+        {isUnlocked && savedMember ? (
+          <BriefingIdentity
+            ref={attachIdentityBar}
+            member={savedMember}
+            promotion={promotionProgress}
+            oracleEligible={isOracleEligible}
+            onRank={() => setActivePanel("rank")}
+          />
+        ) : null}
         {isUnlocked && (savedMember || canCreatePosts) ? (
-          <div className="flex flex-col items-center gap-2">
+          <div className={styles.headerActions}>
             {savedMember ? (
               <button
                 type="button"
@@ -2968,7 +2979,8 @@ export default function BriefingRoomGate({
             (lockedShortcut === "bank" && !canUseThiago) ? (
               <div className={styles.postingLock}>
                 <p role="status">
-                  Earn {formatPointCount(getBayRankConfig("poster").minLifetimePoints)} lifetime points and finish the Poster I participation checklist in your ID Card.
+                  Every rank can <Link href="/know-something" className="underline underline-offset-4">post in Know Something</Link>.
+                  For more options, earn {formatPointCount(getBayRankConfig("poster").minLifetimePoints)} lifetime points and finish the Poster I checklist in Progress.
                 </p>
               </div>
             ) : null}
@@ -3063,10 +3075,11 @@ export default function BriefingRoomGate({
               inbox
             </button>
             <button
-              onClick={() => setActivePanel("quiz")}
-              className={`border px-3 py-2 text-left transition hover:border-[#39ff14] hover:bg-[#39ff14] ${activePanel === "quiz" ? "border-[#39ff14] bg-[#39ff14] text-black" : "border-[#1d7f12] text-[#39ff14]"}`}
+              type="button"
+              onClick={() => setActivePanel("circles")}
+              className="border border-[#1d7f12] px-3 py-2 text-left text-[#39ff14] transition"
             >
-              QUIZ
+              Circles
             </button>
             <button
               onClick={() => {
@@ -3113,122 +3126,6 @@ export default function BriefingRoomGate({
             >
               my posts
             </button>
-            {savedMember ? (
-              <details className="min-w-0">
-                <summary className="cursor-pointer border px-3 py-2">ID Card</summary>
-                <div className="mt-3 min-w-0 break-words px-1">
-                  <p className="font-mono text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
-                    EXPLORER NUMBER - #{savedMember.member}
-                  </p>
-                  <div className="mt-4 grid max-w-md gap-2">
-                    <label className="grid gap-2 text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
-                      <span>CODE NAME</span>
-                      <input
-                        value={memberReferenceNameInput}
-                        disabled={!isMemberReferenceNameEditing}
-                        onChange={(event) => {
-                          setMemberReferenceNameInput(
-                            event.target.value.slice(0, 24),
-                          );
-                          setMemberReferenceNameMessage("");
-                        }}
-                        placeholder={savedMember.name}
-                        className="w-full min-w-0 border border-[#1d7f12] bg-[#001100] px-3 py-2 text-sm font-black tracking-[0.12em] text-[#39ff14] outline-none placeholder:text-[#7f9f78] focus:ring-2 focus:ring-[#39ff14] disabled:text-[#7f9f78]"
-                      />
-                    </label>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!isMemberReferenceNameEditing) {
-                            setIsMemberReferenceNameEditing(true);
-                            setMemberReferenceNameMessage("");
-                            return;
-                          }
-
-                          void saveMemberReferenceName();
-                        }}
-                        disabled={isMemberReferenceNameSaving}
-                        className="w-fit border border-[#39ff14] px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-[#39ff14] transition hover:bg-[#39ff14] hover:text-black focus:outline-none focus:ring-2 focus:ring-[#d7ffd0] disabled:border-[#1d7f12] disabled:text-[#7f9f78] disabled:hover:bg-transparent"
-                      >
-                        {isMemberReferenceNameSaving
-                          ? "saving"
-                          : isMemberReferenceNameEditing
-                            ? "save"
-                            : "edit"}
-                      </button>
-                      {memberReferenceNameMessage ? (
-                        <p className="text-xs font-black uppercase tracking-[0.16em] text-[#39ff14]">
-                          {memberReferenceNameMessage}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                  <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
-                    RANK: LEVEL {isOracleMember ? 9 : getBayRankLevel(savedMember.rank)} -{" "}
-                    {isOracleMember ? "Oracle" : getBayRankLabel(savedMember.rank)}
-                  </p>
-                  <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#72d7ff]">
-                    {isOracleMember
-                      ? "+CRYPTI PATH: POSTER V COMPLETE"
-                      : `+CRYPTI RANK: ${getCryptiRankLabel(savedMember.cryptiRank) || "-"}`}
-                  </p>
-                  <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
-                    LIFETIME POINTS: {formatPointCount(savedMember.lifetimePoints)}
-                  </p>
-                  {isOracleEligible ? (
-                    <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#b6d88f]">
-                      FINAL PROMOTION: ORACLE BADGE REQUIRED
-                    </p>
-                  ) : promotionProgress ? (
-                    <p
-                      className={`mt-4 text-sm font-black uppercase tracking-[0.2em] ${
-                        promotionProgress.track === "crypti"
-                          ? "text-[#72d7ff]"
-                          : "text-[#d7ffd0]"
-                      }`}
-                    >
-                      POINTS UNTIL {promotionProgress.label}:{" "}
-                      <span className="text-[#39ff14]">{formatPointCount(promotionProgress.pointsUntil)}</span>
-                    </p>
-                  ) : savedMember.rank === "poster-iii" ? (
-                    <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
-                      TOKENS UNTIL GRADUATION: <span className="text-[#39ff14]">{formatPointCount(remainingGraduationTokens)}</span>
-                    </p>
-                  ) : (
-                    <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
-                      POINTS UNTIL NEXT PROMOTION: <span className="text-[#39ff14]">0</span>
-                    </p>
-                  )}
-                  {nextBayRank ? (
-                    <div className="mt-4 rounded-lg border border-[#31512b] p-3">
-                      <p className="text-xs font-black uppercase tracking-[0.16em] text-[#d7ffd0]">
-                        {nextBayRank.label} participation
-                      </p>
-                      {participationChecklist ? (
-                        <ul className="mt-3 grid gap-2 text-sm text-[#b6ccb2]">
-                          {participationChecklist.map(({ label, current, required }) => (
-                            <li key={label} className="flex justify-between gap-3">
-                              <span>{label}</span>
-                              <span className={current >= required ? "shrink-0 text-[#39ff14]" : "shrink-0"}>
-                                {formatPointCount(Math.min(current, required))} / {formatPointCount(required)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="mt-2 text-sm text-[#b6ccb2]">Participation progress is unavailable right now.</p>
-                      )}
-                    </div>
-                  ) : null}
-                  <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
-                    NAME: {savedMember.name}
-                    {isOracleMember ? " 🔮" : isBayoClubMember ? " 🦉" : ""}
-                  </p>
-                  <TicketVoteCounter />
-                </div>
-              </details>
-            ) : null}
             <Link
               href={`/profile/${resolvedMember}`}
               className="border border-[#1d7f12] px-3 py-2 text-left transition hover:border-[#39ff14] hover:bg-[#39ff14] hover:text-black hover:shadow-[0_0_12px_rgba(57,255,20,0.35)]"
@@ -4327,7 +4224,7 @@ export default function BriefingRoomGate({
                   ) : lazyStructuredPreview.kind === "quiz" ? (
                     <div className="mt-4">
                       <h2 className="text-xl font-bold">{lazyStructuredPreview.draft.title}</h2>
-                      <p className="mt-2 text-sm">Week of {lazyStructuredPreview.draft.weekStart} · 36 questions</p>
+                      <p className="mt-2 text-sm">Week of {lazyStructuredPreview.draft.weekStart} · 36 questions{lazyStructuredPreview.draft.bonusQuestion ? " + optional bonus" : ""}</p>
                       <details className="mt-4 rounded-xl border border-[#72c16a]/25 p-4">
                         <summary className="cursor-pointer">Review all 36 questions and answers</summary>
                         <ol className="mt-4 list-inside list-decimal space-y-4 text-sm">{lazyStructuredPreview.draft.questions.map((item, index) => <li key={index}>
@@ -4335,6 +4232,11 @@ export default function BriefingRoomGate({
                           <span className="block text-[#9abc96]">Source: {item.postId} · {item.explanation}</span>
                         </li>)}</ol>
                       </details>
+                      {lazyStructuredPreview.draft.bonusQuestion ? <div className="mt-4 rounded-xl border border-[#69ffe2]/30 p-4 text-sm">
+                        <strong>Bonus · {lazyStructuredPreview.draft.bonusQuestion.question}</strong>
+                        <p>{lazyStructuredPreview.draft.bonusQuestion.options[lazyStructuredPreview.draft.bonusQuestion.correctIndex]}</p>
+                        <p className="text-[#9abc96]">{lazyStructuredPreview.draft.bonusQuestion.postId} · {lazyStructuredPreview.draft.bonusQuestion.explanation}</p>
+                      </div> : null}
                     </div>
                   ) : (
                     <div className="mt-4">
@@ -4576,9 +4478,19 @@ export default function BriefingRoomGate({
             />
           ) : activePanel === "exchange" && savedMember ? (
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.24em] text-[#d7ffd0]">
-                exchange
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-black uppercase text-[#d7ffd0]">Exchange</h2>
+                <button
+                  type="button"
+                  className={styles.progressAction}
+                  onClick={() => {
+                    revealProgress.current = true;
+                    returnToBriefingRoom();
+                  }}
+                >
+                  Progress <span aria-hidden="true">↗</span>
+                </button>
+              </div>
               <div className={styles.exchangeSections}>
                 <ExchangeConversion
                   kind="coins"
@@ -5393,11 +5305,11 @@ export default function BriefingRoomGate({
               </nav>
               <button
                 type="button"
-                onClick={() => setActivePanel("circles")}
+                onClick={() => setActivePanel("quiz")}
                 className={styles.exchangeCard}
               >
-                <span className={styles.exchangeEyebrow}>Bay Space</span>
-                <span className={styles.exchangeTitle}>Circles</span>
+                <span className={styles.exchangeEyebrow}>Weekly</span>
+                <span className={styles.exchangeTitle}>Quiz</span>
                 <span className={styles.exchangeArrow} aria-hidden="true">→</span>
               </button>
               <button
@@ -5419,35 +5331,98 @@ export default function BriefingRoomGate({
                 <span className={styles.exchangeArrow} aria-hidden="true">
                   →
                 </span>
+                <span className={`${styles.balanceBar} ${styles.exchangeBalances}`} aria-label="Exchange balances">
+                  <span>
+                    <small>Lifetime<br />Points</small>
+                    <strong>{formatPointCount(savedMember.lifetimePoints)}</strong>
+                  </span>
+                  <span>
+                    <small>Points</small>
+                    <strong>{formatPointCount(savedMember.availablePoints)}</strong>
+                  </span>
+                  <span>
+                    <small>Coins</small>
+                    <strong>{formatPointCount(savedMember.bayoCoins)}</strong>
+                  </span>
+                  <span>
+                    <small>Tokens</small>
+                    <strong>{formatPointCount(savedMember.bayoTokens)}</strong>
+                  </span>
+                </span>
               </button>
-              <div className={`${styles.balanceBar} ${styles.exchangeBalances}`} aria-label="Exchange balances">
-                <span>
-                  <small>Lifetime<br />Points</small>
-                  <strong>{formatPointCount(savedMember.lifetimePoints)}</strong>
-                </span>
-                <span>
-                  <small>Points</small>
-                  <strong>{formatPointCount(savedMember.availablePoints)}</strong>
-                </span>
-                <span>
-                  <small>Coins</small>
-                  <strong>{formatPointCount(savedMember.bayoCoins)}</strong>
-                </span>
-                <span>
-                  <small>Tokens</small>
-                  <strong>{formatPointCount(savedMember.bayoTokens)}</strong>
-                </span>
-              </div>
-              <div className={`${styles.balanceBar} ${styles.rankBar}`} aria-label="Rank progress">
-                <span>
-                  <small>Rank</small>
-                  <strong>{isOracleMember ? "Oracle" : getCryptiRankLabel(savedMember.cryptiRank) || getBayRankLabel(savedMember.rank)}</strong>
-                </span>
-                <span>
-                  <small>{savedMember.rank === "poster-iii" ? "Tokens till Graduation" : "Points till next rank"}</small>
-                  <strong>{isOracleEligible ? "Oracle Badge required" : formatPointCount(savedMember.rank === "poster-iii" ? remainingGraduationTokens : promotionProgress?.pointsUntil ?? 0)}</strong>
-                </span>
-              </div>
+              <details className={styles.idCard}>
+                <summary className={styles.exchangeCard}>
+                  <span className={styles.exchangeEyebrow}>Bay Space</span>
+                  <span className={styles.exchangeTitle}>ID Card</span>
+                  <span className={styles.exchangeArrow} aria-hidden="true">↓</span>
+                </summary>
+                <div className="mt-3 min-w-0 break-words px-1">
+                  <p className="font-mono text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
+                    EXPLORER NUMBER - #{savedMember.member}
+                  </p>
+                  <div className="mt-4 grid max-w-md gap-2">
+                    <label className="grid gap-2 text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
+                      <span>CODE NAME</span>
+                      <input
+                        value={memberReferenceNameInput}
+                        disabled={!isMemberReferenceNameEditing}
+                        onChange={(event) => {
+                          setMemberReferenceNameInput(
+                            event.target.value.slice(0, 24),
+                          );
+                          setMemberReferenceNameMessage("");
+                        }}
+                        placeholder={savedMember.name}
+                        className="w-full min-w-0 border border-[#1d7f12] bg-[#001100] px-3 py-2 text-sm font-black tracking-[0.12em] text-[#39ff14] outline-none placeholder:text-[#7f9f78] focus:ring-2 focus:ring-[#39ff14] disabled:text-[#7f9f78]"
+                      />
+                    </label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isMemberReferenceNameEditing) {
+                            setIsMemberReferenceNameEditing(true);
+                            setMemberReferenceNameMessage("");
+                            return;
+                          }
+
+                          void saveMemberReferenceName();
+                        }}
+                        disabled={isMemberReferenceNameSaving}
+                        className="w-fit border border-[#39ff14] px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-[#39ff14] transition hover:bg-[#39ff14] hover:text-black focus:outline-none focus:ring-2 focus:ring-[#d7ffd0] disabled:border-[#1d7f12] disabled:text-[#7f9f78] disabled:hover:bg-transparent"
+                      >
+                        {isMemberReferenceNameSaving
+                          ? "saving"
+                          : isMemberReferenceNameEditing
+                            ? "save"
+                            : "edit"}
+                      </button>
+                      {memberReferenceNameMessage ? (
+                        <p className="text-xs font-black uppercase tracking-[0.16em] text-[#39ff14]">
+                          {memberReferenceNameMessage}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
+                    RANK: LEVEL {isOracleMember ? 9 : getBayRankLevel(savedMember.rank)} -{" "}
+                    {isOracleMember ? "Oracle" : getBayRankLabel(savedMember.rank)}
+                  </p>
+                  <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#72d7ff]">
+                    {isOracleMember
+                      ? "+CRYPTI PATH: POSTER V COMPLETE"
+                      : `+CRYPTI RANK: ${getCryptiRankLabel(savedMember.cryptiRank) || "-"}`}
+                  </p>
+                  <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
+                    LIFETIME POINTS: {formatPointCount(savedMember.lifetimePoints)}
+                  </p>
+                  <p className="mt-4 text-sm font-black uppercase tracking-[0.2em] text-[#d7ffd0]">
+                    NAME: {savedMember.name}
+                    {isOracleMember ? " 🔮" : isBayoClubMember ? " 🦉" : ""}
+                  </p>
+                  <TicketVoteCounter />
+                </div>
+              </details>
             </div>
           ) : (
             <>

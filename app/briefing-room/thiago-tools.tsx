@@ -138,7 +138,9 @@ export function ThiagoArticleTools({
       : excerpts.length
         ? "From the article:\n" + excerpts.join("\n\n")
         : "I couldn't find a matching passage. Try a name or phrase from the article, or ask for an overview.";
-    const label = isKnowSomethingPost(context) ? "\nAnonymous guest note · Know Something" : "";
+    const label = isKnowSomethingPost(context)
+      ? context.author === "unknown" ? "\nAnonymous guest note · Know Something" : "\nMember note · Know Something"
+      : "";
     respond(`${context.title}${label}\n\n${answer}`);
   }
 
@@ -227,7 +229,7 @@ export function ThiagoFormatter({
       }
     }}>
       <p className="text-sm text-[#9abc96]">Paste a draft or start with a headline on the first line. For Current Events, follow it with three short claims and one URL directly under each. For Conspiracy, paste the body below the headline.</p>
-      {canAuthorWeeklyQuiz ? <p className="text-sm text-[#9abc96]">Weekly authorship: choose One quiz question to fill the next shared slot, or Complete weekly quiz for a 36-question import. Use a real article UUID from the <Link href="/briefing-room/quiz-author" className="underline">Quiz Author Form’s source list</Link>. Format validates the fields; Paste &amp; Go verifies source eligibility when saving.</p> : null}
+      {canAuthorWeeklyQuiz ? <p className="text-sm text-[#9abc96]">Choose One quiz question for the next shared slot. Add <code>{'"bonus": true'}</code> for the separate bonus slot. Complete weekly quiz accepts 36 questions and an optional <code>bonusQuestion</code> object. Include an answer explanation and a real article UUID from the <Link href="/briefing-room/quiz-author" className="underline">Quiz Author Form’s weekly guide and source list</Link>. Paste &amp; Go checks each source when saving.</p> : null}
       {routes.length || canAuthorWeeklyQuiz ? (
         <label className="grid gap-1 text-sm">
           Draft format

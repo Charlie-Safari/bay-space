@@ -97,8 +97,8 @@ export const theoryIcebergCategories = [
   ...theoryCategories.slice(0, 5),
   {
     label: knowSomethingCategory,
-    zone: "GUEST DROP BOX",
-    description: "anonymous notes left by visitors",
+    zone: "DROP BOX",
+    description: "notes from members of every rank and anonymous guest submissions",
     legacyLabels: [],
   },
   ...theoryCategories.slice(5),

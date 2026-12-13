@@ -1,7 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { createKnowSomethingPost, deleteKnowSomethingPost } from "../../../lib/bay-space-db";
+import {
+  createGuestKnowSomethingPost,
+  createMemberKnowSomethingPost,
+  deleteKnowSomethingPost,
+} from "../../../lib/bay-space-db";
 import { getCurrentMember } from "../../../lib/bay-space-session";
 import { knowSomethingDeleteWindowMs } from "../../../lib/theory-categories";
 
@@ -20,12 +24,20 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (await getCurrentMember()) {
-      return Response.json({ message: "The Know Something drop box is for visitors who are signed out." }, { status: 403 });
+    const member = await getCurrentMember();
+    // An older guest form must never publish under a newly signed-in account.
+    if ((input.postAs ?? null) !== (member?.member ?? null)) {
+      return Response.json({ message: "Your sign-in changed. Copy your note and reload to confirm who will post it." }, { status: 409 });
+    }
+    if (member) {
+      const post = await createMemberKnowSomethingPost(title, body, member);
+      revalidatePath("/theories");
+      revalidatePath(`/profile/${member.member}`);
+      return NextResponse.json({ id: post.id }, { status: 201 });
     }
 
     const token = randomBytes(32).toString("hex");
-    const post = await createKnowSomethingPost(title, body, token);
+    const post = await createGuestKnowSomethingPost(title, body, token);
     const response = NextResponse.json({
       id: post.id,
       deleteUntil: new Date(Date.parse(post.createdAt) + knowSomethingDeleteWindowMs).toISOString(),
@@ -40,7 +52,7 @@ export async function POST(request: Request) {
     revalidatePath("/theories");
     return response;
   } catch (error) {
-    console.error("Unable to publish guest note", error instanceof Error ? error.name : "Unknown error");
+    console.error("Unable to publish Know Something note", error instanceof Error ? error.name : "Unknown error");
     return Response.json({ message: "Unable to publish the note. Please try again." }, { status: 503 });
   }
 }

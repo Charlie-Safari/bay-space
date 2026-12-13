@@ -14,6 +14,7 @@ export type QuizDraft = {
   title: string;
   weekStart: string;
   questions: QuizQuestion[];
+  bonusQuestion?: QuizQuestion;
 };
 
 export function shiftQuizDate(date: string, days: number) {
@@ -48,25 +49,19 @@ export function validateQuizDraft(value: unknown): QuizDraft {
   const date = new Date(`${draft.weekStart}T12:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== draft.weekStart || date.getUTCDay() !== 1) throw new Error("Choose a Monday for the quiz week.");
   if (!Array.isArray(draft.questions) || draft.questions.length !== 36) throw new Error("Include exactly 36 questions.");
-  const questions = draft.questions.map((item, index) => {
-    const prefix = `Question ${index + 1}: `;
-    if (!item || typeof item !== "object" || typeof item.question !== "string" || !item.question.trim() || item.question.length > 500) throw new Error(prefix + "use 1–500 characters.");
-    if (!Array.isArray(item.options) || item.options.length < 2 || item.options.length > 4 || item.options.some(option => typeof option !== "string" || !option.trim() || option.length > 200)) throw new Error(prefix + "use 2–4 answers, up to 200 characters each.");
-    const options = item.options.map(option => option.trim());
-    if (new Set(options.map(option => option.toLowerCase())).size !== options.length) throw new Error(prefix + "answers must be different.");
-    if (!Number.isInteger(item.correctIndex) || item.correctIndex < 0 || item.correctIndex >= options.length) throw new Error(prefix + "select the correct answer.");
-    if (typeof item.postId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.postId)) throw new Error(prefix + "choose a Current Events article.");
-    if (typeof item.explanation !== "string" || item.explanation.length > 1500) throw new Error(prefix + "use an explanation up to 1,500 characters.");
-    return { question: item.question.trim(), options, correctIndex: item.correctIndex, explanation: item.explanation.trim(), postId: item.postId };
-  });
-  return { title: draft.title.trim(), weekStart: draft.weekStart, questions };
+  const questions = draft.questions.map((item, index) => validateQuizQuestion(item, `Question ${index + 1}: `));
+  const bonusQuestion = draft.bonusQuestion === undefined ? undefined : validateQuizQuestion(draft.bonusQuestion, "Bonus question: ");
+  return { title: draft.title.trim(), weekStart: draft.weekStart, questions, bonusQuestion };
 }
 
-export function validateQuizQuestion(value: unknown): QuizQuestion {
-  const question = validateQuizDraft({
-    title: "Question draft",
-    weekStart: getQuizWeek().weekStart,
-    questions: Array(36).fill(value),
-  }).questions[0];
-  return question;
+export function validateQuizQuestion(value: unknown, prefix = "Question 1: "): QuizQuestion {
+  const item = value as QuizQuestion;
+  if (!item || typeof item !== "object" || typeof item.question !== "string" || !item.question.trim() || item.question.length > 500) throw new Error(prefix + "use 1–500 characters.");
+  if (!Array.isArray(item.options) || item.options.length < 2 || item.options.length > 4 || item.options.some(option => typeof option !== "string" || !option.trim() || option.length > 200)) throw new Error(prefix + "use 2–4 answers, up to 200 characters each.");
+  const options = item.options.map(option => option.trim());
+  if (new Set(options.map(option => option.toLowerCase())).size !== options.length) throw new Error(prefix + "answers must be different.");
+  if (!Number.isInteger(item.correctIndex) || item.correctIndex < 0 || item.correctIndex >= options.length) throw new Error(prefix + "select the correct answer.");
+  if (typeof item.postId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.postId)) throw new Error(prefix + "choose a Current Events article.");
+  if (typeof item.explanation !== "string" || !item.explanation.trim() || item.explanation.length > 1500) throw new Error(prefix + "explain the answer in 1–1,500 characters.");
+  return { question: item.question.trim(), options, correctIndex: item.correctIndex, explanation: item.explanation.trim(), postId: item.postId };
 }

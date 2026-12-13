@@ -1,4 +1,5 @@
 // Run: node scripts/check-weekly-quiz.mjs /absolute/path/to/@electric-sql/pglite/dist/index.js
+import { checkQuizAuthor } from './check-quiz-author.mjs';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
@@ -29,7 +30,8 @@ console.log('PASS: Pacific weekly boundaries, DST, year boundary, exchange round
 
 const db=new PGlite();
 await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
-create table members(id uuid primary key default gen_random_uuid(),member_number integer unique,deleted_at timestamptz,gate_keys jsonb default '[]',available_points bigint default 0,lifetime_points bigint default 0,rank text default 'reader',crypti_rank text default '',updated_at timestamptz default now());
+create table member_roles(member_id uuid, role text, created_at timestamptz default now());
+create table members(id uuid primary key default gen_random_uuid(),member_number integer unique,created_at timestamptz default now(),deleted_at timestamptz,gate_keys jsonb default '[]',available_points bigint default 0,lifetime_points bigint default 0,rank text default 'reader',crypti_rank text default '',updated_at timestamptz default now());
 create table posts(id uuid primary key default gen_random_uuid(),category text,deleted_at timestamptz,incognito boolean default false,moderation_status text default 'active',created_at timestamptz default now());`);
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/202611060001_weekly_quiz.sql', import.meta.url),'utf8'));
 await db.exec(`insert into members(member_number,gate_keys) values (91001,'["impossible-badge"]'),(91002,'[]'),(91003,'[]'),(91004,'[]');`);
@@ -74,7 +76,8 @@ await assert.rejects(submit(91003,answers),/closed/);
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/202611060001_weekly_quiz.sql', import.meta.url),'utf8'));
 console.log('PASS: migration and rerun, authorship, validation, reward + promotion, duplicate/concurrent retries, stale-balance retry, zero score, anonymous restrictions, weekly close.');
 const annual = loadTs('../lib/activity-year.ts', {'./pacific-date': loadTs('../lib/pacific-date.ts')});
-const quizHelpers = loadTs('../lib/bay-space-quizzes.ts', {'./supabase/server': {}, './bay-space-quiz-format': format, './activity-year': annual});
+const scoring = loadTs('../lib/quiz-knowledge.ts');
+const quizHelpers = loadTs('../lib/bay-space-quizzes.ts', {'./quiz-knowledge': scoring, './supabase/server': {}, './bay-space-quiz-format': format, './activity-year': annual});
 assert.equal(quizHelpers.gradeQuiz(questions, Array(36).fill(1)), 36);
 assert.equal(quizHelpers.gradeQuiz(questions, Array(36).fill(0)), 0);
 assert.equal(quizHelpers.gradeQuiz(questions, [...Array(12).fill(1),...Array(24).fill(0)]) * 50, 600);
@@ -95,7 +98,7 @@ const route = loadTs('../app/api/quiz/route.ts', {
   '../../../lib/bay-space-roles': roles,
   '../../../lib/bay-space-quizzes': {
     canAuthorQuizzes: member => Boolean(member?.gateKeys.includes('impossible-badge')),
-    getWeeklyQuiz: async () => ({id: quiz, title:'Quiz',week_start:week,questions}),
+    getWeeklyQuiz: async () => ({id: quiz, title:'Quiz',week_start:week,questions,bonus_question: questions[0]}),
     getQuizAttempt: async () => attempt,
   },
 });
@@ -112,7 +115,10 @@ viewer.rank = 'poster-iii';
 assert.equal((await (await route.GET()).json()).pointsPerAnswer,100);
 assert.equal(publicQuiz.quiz.questions[0].correctIndex,undefined);
 assert.equal(publicQuiz.quiz.questions[0].explanation,undefined);
+assert.equal(publicQuiz.quiz.bonusQuestion.correctIndex, undefined);
+assert.equal(publicQuiz.quiz.bonusQuestion.explanation, undefined);
 attempt = {correct_count:36};
+assert.equal((await (await route.GET()).json()).quiz.bonusQuestion.correctIndex, 1);
 assert.equal((await (await route.GET()).json()).quiz.questions[0].correctIndex,1);
 console.log('PASS: scoring, incomplete/invalid answers, sign-in and author gates, answer-key secrecy until completion.');
 
@@ -186,4 +192,95 @@ assert.equal(cleanPublication[1].question, 'Edited after renumbering');
 assert.equal(cleanPublication[1].authorMember, undefined);
 assert.equal(cleanPublication[1].id, undefined);
 console.log('PASS: legacy read-only, automatic import attribution, owner-only edits/deletes, stable IDs, retry, cutoff and private ownership metadata.');
+const migration = name => fs.readFileSync(new URL('../supabase/migrations/' + name + '.sql', import.meta.url), 'utf8');
+const draftMigration = migration('202612130001_quiz_bonus_draft');
+const scoreMigration = migration('202612130002_quiz_knowledge');
+await db.exec(draftMigration);
+await db.exec(scoreMigration);
+const upcomingWeek = (await db.query('select (quiz_active_week()+7)::text as next')).rows[0].next;
+const ready = await checkQuizAuthor(db, currentQuestion, upcomingWeek);
+await db.exec(draftMigration);
+await db.exec(scoreMigration);
+const saved = (await db.query('select * from weekly_quiz_drafts where week_start=quiz_active_week()+7')).rows[0];
+assert.deepEqual(saved.questions, ready.questions);
+assert.deepEqual(saved.bonus_question, ready.bonusQuestion);
+await db.exec(`update weekly_quizzes set week_start = week_start - 21 where week_start = quiz_active_week();
+  insert into members(member_number,rank) values (91006,'poster'),(91007,'poster-iii'),(91008,'reader'),(91009,'poster'),(91010,'reader');
+  insert into member_roles(member_id,role) select id,'admin' from members where member_number=91010;
+  insert into weekly_quiz_drafts(week_start) values(quiz_active_week());`);
+assert.equal((await db.query('select publish_due_weekly_quiz() as id')).rows[0].id, null);
+await db.exec(`delete from weekly_quiz_drafts where week_start=quiz_active_week();
+  update weekly_quiz_drafts set week_start=quiz_active_week() where week_start=quiz_active_week()+7`);
+const currentId = (await db.query('select publish_due_weekly_quiz() as id')).rows[0].id;
+assert.ok(currentId);
+assert.equal((await db.query('select publish_due_weekly_quiz() as id')).rows[0].id, currentId);
+const quizRow = (await db.query('select * from weekly_quizzes where id=$1', [currentId])).rows[0];
+assert.equal(quizRow.questions.length,36);
+assert.equal(quizRow.bonus_question.authorMember, undefined);
+assert.equal(quizRow.bonus_question.id, undefined);
+assert.equal(quizRow.bonus_question.question, ready.bonusQuestion.question);
+const history = async n => (await db.query('select weekly_quiz_history($1) as h',[n])).rows[0].h;
+assert.equal((await history(91006))[0].score, null);
+assert.equal((await history(91010))[0].score, null);
+assert.equal((await history(91008)).length, 0);
+await db.exec('set role anon');
+await assert.rejects(history(91006), /permission denied/);
+await assert.rejects(db.exec('select * from weekly_quiz_eligibility'), /permission denied/);
+await db.exec('reset role');
+const claim = async (n, rank, answers, points) =>
+  (await db.query('select submit_weekly_quiz($1,$2,$3,$4,$5) as result',
+    [n,currentId,JSON.stringify(answers),JSON.stringify({...expected,rank}),
+      JSON.stringify({available_points:points,lifetime_points:points,rank,crypti_rank:''})])).rows[0].result;
+const regular32 = [...Array(32).fill(1), ...Array(4).fill(0)];
+const recovery = quizHelpers.gradeSubmission(quizRow, regular32, 1);
+assert.equal(recovery.score,33);
+assert.equal(recovery.regular,32);
+assert.equal(quizHelpers.gradeSubmission(quizRow, regular32, 0).score,32);
+assert.equal(quizHelpers.gradeSubmission(quizRow, regular32, undefined).score,32);
+assert.equal(quizHelpers.gradeSubmission(quizRow, answers, 1).score,36);
+assert.throws(() => quizHelpers.gradeSubmission(quizRow, regular32, 3), /bonus/);
+assert.throws(() => quizHelpers.gradeSubmission({...quizRow,bonus_question:null}, answers, 1), /bonus/);
+assert.equal(quizHelpers.gradeSubmission({...quizRow,bonus_question:null}, answers).answers.length,36);
+await assert.rejects(claim(91006,'poster',[...regular32,3],1600), /bonus/);
+await assert.rejects(claim(91008,'reader',regular32,1600), /Poster I/);
+assert.equal((await claim(91006,'poster',recovery.answers,1600)).points,1600);
+assert.equal((await claim(91006,'poster',[...answers,1],1800)).claimed,false);
+assert.equal((await history(91006))[0].score,33);
+assert.equal((await claim(91007,'poster-iii',[...answers,1],3600)).points,3600);
+assert.equal((await history(91007))[0].score,36);
+assert.equal((await claim(91009,'poster',[...regular32,-1],1600)).claimed,true);
+assert.equal((await history(91009))[0].score,32);
+await db.exec("update members set rank='poster' where member_number=91008");
+assert.equal((await history(91008)).length,0, 'No retroactive misses after unlocking');
+assert.equal((await claim(91008,'poster',regular32,1600)).claimed,true);
+assert.equal((await history(91008))[0].score,32, 'A first midweek submission counts');
+assert.equal((await history(91002)).some(item=>item.score === 36),true, 'Legacy scores retained');
+console.log('PASS: eligibility, empty weeks, reruns, optional recovery, first attempt, privacy and Poster III rewards.');
+
+const sequence = values => values.map((score, i) => ({week:format.shiftQuizDate('2026-01-05', i*7),score}));
+const example = scoring.buildKnowledgeHistory(sequence([33,30,18,30,36,null]),'2026-12-14',2026);
+assert.equal(example.lifetime.earned,147);
+assert.equal(example.lifetime.possible,180);
+assert.equal(example.lifetime.score,81.67);
+assert.equal(example.lifetime.perfect,1);
+assert.equal(example.years[0].remaining,25);
+assert.equal(example.lifetime.longestStreak,5);
+assert.equal(example.lifetime.streak,0);
+assert.equal(example.lifetime.participation,83.33);
+const rolling = scoring.buildKnowledgeHistory([...sequence([36,...Array(27).fill(null),0,18]),
+  {week:'2027-01-04',score:null},{week:'2027-01-11',score:null},{week:'2027-01-18',score:36}].reverse(),
+  '2027-01-11',2027);
+assert.equal(rolling.years[0].remaining,25);
+assert.equal(rolling.years[0].stats.score,null);
+assert.equal(rolling.years[0].weeks[0].status,'open');
+assert.equal(rolling.years[1].remaining,0);
+assert.equal(rolling.years[1].stats.missed,1);
+assert.equal(rolling.years[1].weeks[1].status,'completed'); // A submitted zero never consumes a pass.
+assert.equal(rolling.lifetime.earned,54);
+assert.equal(rolling.lifetime.possible,144);
+assert.equal(rolling.lifetime.score,37.5);
+assert.equal(rolling.years[1].stats.streak,2);
+assert.equal(rolling.lifetime.streak,0);
+assert.equal(scoring.buildKnowledgeHistory([], '2026-12-14',2026).lifetime.score,null);
+console.log('PASS: 147/180 example, open or future exclusion, participation, streaks, automatic passes, 27th absence, annual refresh and all-time carryover.');
 await db.close();

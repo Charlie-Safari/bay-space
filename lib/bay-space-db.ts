@@ -3817,8 +3817,25 @@ export async function getMemberStats(memberId: string, year = getActivityYear())
 
 export async function createPost(input: NewPostInput, authorMember: BayMember) {
   if (isKnowSomethingCategory(input.meta?.theoryCategory)) {
-    throw new BaySpaceStorageError("Know Something is reserved for guest submissions.", 403);
+    throw new BaySpaceStorageError("Use the Know Something form to publish a note.", 403);
   }
+  return insertMemberPost(input, authorMember);
+}
+
+// This is the only publishing path open to every member. Never forward
+// client-supplied category, metadata, or author flags to the general insert.
+export function createMemberKnowSomethingPost(title: string, body: string, member: BayMember) {
+  return insertMemberPost({
+    title,
+    body,
+    author: member.member,
+    anonymous: false,
+    category: "theory",
+    meta: { theoryCategory: knowSomethingCategory },
+  }, member);
+}
+
+async function insertMemberPost(input: NewPostInput, authorMember: BayMember) {
   const author = await getMemberRowByNumber(authorMember.member);
 
   if (!author) {
@@ -3889,7 +3906,7 @@ export async function createPost(input: NewPostInput, authorMember: BayMember) {
   return publicPost(posts[0]);
 }
 
-export async function createKnowSomethingPost(title: string, body: string, deleteToken: string) {
+export async function createGuestKnowSomethingPost(title: string, body: string, deleteToken: string) {
   const [post] = await supabaseRequest<PostRow[]>("posts", {
     body: {
       anonymous: true,

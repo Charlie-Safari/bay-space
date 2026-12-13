@@ -19,7 +19,12 @@
 .answer { display: flex; gap: 0.8rem; align-items: start; padding: 1rem; border: 1px solid #72c16a40; border-radius: 1rem; cursor: pointer; margin: 0.7rem 0; }
 .answer:has(input:checked) { background: #72c16a1f; border-color: #90d587; }
 .answer input { margin-top: 0.25rem; accent-color: #72c16a; }
-.actions { display: flex; gap: 0.8rem; justify-content: space-between; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: space-between; }
+.actions > * { flex: 1 1 auto; }
+.quiz .actions button[aria-pressed="true"] { border-color: #69ffe1; color: #94ffe9; background: #14ceb522; }
+.quiz .card { overflow-wrap: anywhere; }
+.quiz .answer { cursor: pointer; }
+.quiz .answer input { flex: none; }
 .review, .editor { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #72c16a30; overflow-wrap: anywhere; }
 .quiz a { color: #90d587; text-decoration: underline; text-underline-offset: 0.2em; }
 .notice { padding: 1rem; border: 1px solid #d78c7b80; border-radius: 1rem; color: #edb0a3; }

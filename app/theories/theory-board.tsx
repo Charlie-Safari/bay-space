@@ -598,6 +598,7 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
           ? `TAG / ${selectedTopicTag}`
           : "CONSPIRACIES";
   const isMainScreen = browseMode === "";
+  const isKnowSomethingFeed = browseMode === "category" && selectedTheoryCategory === knowSomethingCategory;
   const screenTitle =
     browseMode === "month"
       ? "THIS MONTH"
@@ -665,6 +666,14 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
           <h1 ref={screenHeading} tabIndex={-1} className={`${styles.screenTitle} max-w-[18ch] text-4xl font-black uppercase text-[#72c16a] sm:text-6xl`}>
             {screenTitle}
           </h1>
+          {isMainScreen || showMonthlyMap || isKnowSomethingFeed ? (
+            <Link
+              href={isKnowSomethingFeed ? "/know-something" : knowSomethingArchiveHref}
+              className="mt-4 inline-flex min-h-11 items-center rounded-full border border-[#72c16a] px-4 text-sm font-bold text-[#d8ecd2] transition hover:bg-[#254124] focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
+              {isKnowSomethingFeed ? "Write a note" : "Know Something?"} →
+            </Link>
+          ) : null}
         </div>
         {!isMainScreen ? (
           <button
@@ -931,8 +940,8 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
             </div>
           ) : null}
           {sortedPosts.map((post) => {
-            const isGuestNote = isKnowSomethingPost(post);
-            const articlePath = `${isGuestNote ? knowSomethingArchiveHref : "/theories"}#post-${post.id}`;
+            const isNote = isKnowSomethingPost(post);
+            const articlePath = `${isNote ? knowSomethingArchiveHref : "/theories"}#post-${post.id}`;
             const postScore = formatPointTenths(
               getBaySpacePostPointTenths(post, favoritePostCounts),
             );
@@ -988,7 +997,7 @@ export default function TheoryBoard({ showKnowSomething = false, showThisMonth =
                   >
                     {monthlyStory ? "back to map" : "back"}
                   </button>
-                  {isGuestNote ? (
+                  {isNote && post.author === "unknown" ? (
                     <p className="bay-terminal-copy mt-5 text-xs text-[#7f9f78]">Anonymous guest note</p>
                   ) : !post.anonymous && getAuthorName(post) ? (
                     <p className="bay-terminal-copy mt-5 text-xs text-[#7f9f78]">

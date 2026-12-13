@@ -13,7 +13,9 @@ export function formatThiagoDraft(input: string, route: ThiagoFormatRoute) {
     if (draft?.kind !== route) throw new Error(route === "quiz-question"
       ? "Paste one quiz-question JSON object with a real Current Events postId."
       : "Paste a complete quiz JSON object with exactly 36 questions.");
-    return JSON.stringify(draft.kind === "quiz-question" ? { type: "quiz-question", ...draft.question } : { type: "quiz", ...draft.draft }, null, 2);
+    return JSON.stringify(draft.kind === "quiz-question"
+      ? { type: "quiz-question", ...draft.question, bonus: draft.bonus || undefined }
+      : { type: "quiz", ...draft.draft }, null, 2);
   }
 
   if (text.startsWith("{") || /^[ \t]*Route:/im.test(text)) {

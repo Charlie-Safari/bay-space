@@ -52,7 +52,7 @@ export default function ProfilePollScoreCard({ stats, quizStats, year }: { stats
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-xs leading-5 text-[#9abc96]">First submissions only. Confidence reflects accuracy and the number of questions answered; practice does not affect the score.</p>
+            <p className="mt-3 text-xs leading-5 text-[#9abc96]">First submissions only. These figures track regular answers and rewards by submission date. Quiz Stats includes recovery bonuses and missed weeks in your Knowledge Score. Practice leaves both unchanged.</p>
           </>
         ) : <p className="mt-3 text-sm text-[#9abc96]">Coming soon</p>}
       </div>

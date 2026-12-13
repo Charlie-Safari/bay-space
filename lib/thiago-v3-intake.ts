@@ -23,7 +23,7 @@ type ArticleDraft = {
 };
 type PollDraft = { kind: "poll"; question: string; options: string[] };
 type WeeklyQuizDraft = { kind: "quiz"; draft: QuizDraft };
-type QuizQuestionDraft = { kind: "quiz-question"; question: QuizQuestion };
+type QuizQuestionDraft = { kind: "quiz-question"; question: QuizQuestion; bonus: boolean };
 export type ThiagoIntake = ArticleDraft | PollDraft | WeeklyQuizDraft | QuizQuestionDraft;
 
 function fail(message: string): never { throw new Error(message); }
@@ -59,7 +59,8 @@ export function parseThiagoV3(input: string): ThiagoIntake | null {
       return { kind: "quiz", draft: validateQuizDraft(value) };
     }
     if (value.type === "quiz-question" || ("question" in value && "correctIndex" in value && "postId" in value)) {
-      return { kind: "quiz-question", question: validateQuizQuestion(value) };
+      if (value.bonus !== undefined && typeof value.bonus !== "boolean") fail("Use true or false for bonus.");
+      return { kind: "quiz-question", question: validateQuizQuestion(value), bonus: value.bonus === true };
     }
     fail("JSON route missing. Use type: poll, quiz-question, or quiz.");
   }

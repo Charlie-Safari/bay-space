@@ -57,7 +57,9 @@ Use an exact category from the Conspiracy form. Rare Signals is an example. Head
 
 THE SHARED WEEKLY QUIZ
 
-The quiz is a shared collection of 36 questions, not 36 private slots reserved for one writer. Multiple authorized authors contribute. Every submitted question retains its actual author's identity. You can read other authors' questions; the author form lets you edit or delete your own. Deleting a question renumbers the remaining slots. Your new question takes the next open position. Never duplicate someone else's question merely to fill the board.
+The quiz has 36 shared regular slots and one optional bonus slot. Multiple authorized authors contribute. Every submitted question retains its actual author's identity. You can read other authors' questions and edit or delete your own. Deleting a regular question renumbers the remaining regular slots. The bonus stays separate.
+
+Use the Weekly question guide in the author form. Start with what happened (01–12), then who, where and when (13–20), why it matters (21–26), evidence and context (27–32), and connections or conclusions (33–36). Give the most important stories extra coverage from different angles. Help readers retain the key ideas. Avoid trick questions, irrelevant trivia and speculative claims presented as facts.
 
 Open Briefing Room → Quiz Author Form, at /briefing-room/quiz-author. The page shows the upcoming quiz's weekStart, the current question count, and the eligible source articles. Expand “Source article IDs for Thiago / Paste & Go.” Each eligible article has a read-only UUID field; select and copy that actual ID. A headline, an external source URL, a category name, a member number, and an imagined UUID cannot replace postId.
 
@@ -78,11 +80,15 @@ In Thiago Format, choose “One quiz question · JSON.” Paste one JSON object 
 
 Replace every bracketed placeholder before formatting. The placeholder postId is deliberately invalid so it cannot accidentally become a fabricated published question. Use ordinary double quotation marks. Escape quotation marks inside strings as \". JSON does not allow comments, trailing commas, or unescaped line breaks inside strings. The object should contain the draft itself, without introductory instructions or a conversation transcript.
 
-Limits: question 1–500 characters; two to four answer strings; each answer 1–200 characters; answers must differ, including when capitalization is ignored; explanation at most 1,500 characters. A meaningful source-grounded explanation is recommended even though an empty string can pass the format validator. There must be one unambiguously supported correct answer.
+Write a question of 1–500 characters and two to four distinct answer strings of 1–200 characters each. Answers must differ even when capitalization is ignored. Use one unambiguously supported correct answer. Every new or edited question needs a source-grounded explanation of 1–1,500 characters. Readers see that explanation with the article link during review.
 
 correctIndex starts at ZERO: 0 selects the first option, 1 the second, 2 the third, and 3 the fourth. If there are only two options, only 0 or 1 is valid. Recheck the index whenever you reorder or remove answers. A syntactically valid index can still identify the wrong answer if you changed the options.
 
 Format checks the structure; it cannot establish that your reporting or answer is true. Click Use in Paste & Go, inspect the JSON again, then submit. A successful single-question intake reports its assigned shared position and opens the quiz area. It does not publish the week's quiz immediately. Check the author form to see your saved question. If a request seems uncertain, inspect the shared draft before clicking again, since a repeated append could create a duplicate.
+
+OPTIONAL BONUS
+
+Open the Bonus link in Quiz Author Form to inspect the separate slot. To fill it manually, choose Bonus, complete the form and submit. To fill it with One quiz question · JSON, use the single-question object above with the extra field "bonus": true. Use the JSON boolean true without quotation marks around it. You can add a bonus even when all 36 regular slots are full. A correct bonus answer recovers one point on the Knowledge Score up to 36/36. There is no additional weekly maximum or separate bonus tally.
 
 COMPLETE QUIZ IMPORT
 
@@ -97,9 +103,9 @@ Choose “Complete weekly quiz · JSON” only when preparing an entire batch. I
 
 The ellipsis above is explanatory text, not valid JSON to paste. Each of the 36 objects contains question, options, correctIndex, explanation, and a real eligible postId, exactly as in the single-question format. The inner objects do not need their own type field. weekStart is a real Monday in YYYY-MM-DD form and must match the upcoming draft week. Use the date displayed by the author form, not a guess about which Sunday belongs to which week.
 
-A full import appends after review; it does not replace the shared board. It needs enough free slots. A complete 36-question import therefore needs an empty board. If others have already contributed, use single-question submissions for the remaining places. Never erase another author's work to make room for a full import.
+A full import requires all 36 regular slots to be empty. To include a bonus, add a comma after the closing bracket of questions and add a top-level "bonusQuestion" field containing one complete question object. Keep this object outside the questions array. The import saves the regular set and the bonus together. If the bonus slot is occupied, omit bonusQuestion to preserve the existing bonus. If any regular slots are occupied, use single-question submissions to fill the remaining places. Never erase another author's work to make room for a full import.
 
-The draft publishes automatically at Sunday 11:59 PM Pacific. Any unfilled positions become the site's existing correct-answer bonuses, worth 50 points per slot. This is an existing quiz rule, not permission to invent questions, attempts, or source articles. If rollover occurs while you are editing, reload the author form and verify the upcoming date and eligible sources before saving again.
+The draft publishes automatically on Sunday at 11:59 PM Pacific when at least one regular question is present. On a short quiz, empty regular positions receive automatic credit. An empty week consumes no pass and adds nothing to the Knowledge Score. If rollover occurs while you are editing, reload the form and verify the upcoming date and eligible sources before saving again.
 
 POLLS
 

@@ -54,7 +54,7 @@ export const baySpaceRoles: BaySpaceRole[] = [
     allowedCategories: [],
     canUseAnonymous: false,
     canUseIncognito: false,
-    description: "Read Conspiracy, Current Events, and Library posts.",
+    description: "Read Conspiracy, Current Events, and Library posts. Publish notes in Conspiracy → Know Something.",
     id: "reader",
     label: "Reader I",
     title: "Reader I",
